@@ -79,7 +79,7 @@ async function rpc(name, args) {
   const client = b && b.cloud;
   if (!client || !client.auth || !client.database) throw new Error("云服务尚未准备好，请刷新页面后重试");
   const session = await client.auth.getSession();
-  if (session.error || !session.data || !session.data.session) throw new Error("请先登录 Wordlearn 账号");
+  if (session.error || !session.data || !session.data.session) throw new Error("请先登录知小兜账号");
   const result = await client.database.rpc(name, args || {});
   if (result.error) throw result.error;
   return result.data;

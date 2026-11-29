@@ -1,4 +1,4 @@
-/* Wordlearn · Chinese learning zone
+/* 知小兜 · 语文专区（Chinese learning zone）
  * Initial grade-level practice samples; not a complete official textbook transcription.
  */
 (() => {
