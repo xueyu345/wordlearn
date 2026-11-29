@@ -4656,6 +4656,9 @@
      （必须放在词库与状态之前，prepareUnits 要用到 currentGrade / currentEnBook）
      ========================================================= */
   const STORAGE_KEY = "wordHeroState.v1";
+  // 语文专区（生字 / 生词本 / 表达记录）按年级存档，键前缀固定；
+  // 备份、换账号清理都要认得它，否则这部分记录会丢或串号。
+  const CHINESE_KEY_PREFIX = "wordlearn.chinese.v1.";
   const GRADES = [1, 2, 3, 4, 5, 6];
   const DEFAULT_GRADE = 3;          // 旧版本只有一套基础词库，等价于三年级
   const DEFAULT_EN_BOOK = "general";
@@ -5354,7 +5357,8 @@
         if (!key) continue;
         const isEn = key.indexOf(STORAGE_KEY) === 0 && key.indexOf("Cache") !== 0;
         const isMath = key.indexOf("studyHubMath.v1") === 0;
-        if (!isEn && !isMath) continue;
+        const isChinese = key.indexOf(CHINESE_KEY_PREFIX) === 0;
+        if (!isEn && !isMath && !isChinese) continue;
         const raw = localStorage.getItem(key) || "";
         stats.bytes += raw.length;
         let payload = null;
@@ -5362,7 +5366,7 @@
         if (isEn) {
           stats.profiles += 1;
           stats.words += Object.keys((payload && payload.learned) || {}).length;
-        } else {
+        } else if (isMath) {
           stats.math += ((payload && payload.items) || []).length;
         }
       }
@@ -5415,7 +5419,7 @@
       for (let i = 0; i < localStorage.length; i += 1) {
         const key = localStorage.key(i);
         if (!key) continue;
-        if (key.indexOf(STORAGE_KEY) !== 0 && key.indexOf("studyHubMath.v1") !== 0) continue;
+        if (key.indexOf(STORAGE_KEY) !== 0 && key.indexOf("studyHubMath.v1") !== 0 && key.indexOf(CHINESE_KEY_PREFIX) !== 0) continue;
         if (key.indexOf("Cache") !== -1) continue;       // 词库缓存不用备份，徒增体积
         const raw = localStorage.getItem(key);
         try { data[key] = JSON.parse(raw); } catch (error) { /* 坏档跳过 */ }
@@ -5484,7 +5488,8 @@
       return;
     }
     const keys = Object.keys(payload.profiles).filter((key) =>
-      key.indexOf(STORAGE_KEY) === 0 || key.indexOf("studyHubMath.v1") === 0);
+      key.indexOf(STORAGE_KEY) === 0 || key.indexOf("studyHubMath.v1") === 0
+      || key.indexOf(CHINESE_KEY_PREFIX) === 0);
     if (keys.length === 0) {
       if (note) note.textContent = "备份里没有学习档案。";
       toast("备份文件是空的");
@@ -10224,7 +10229,8 @@
       for (let i = 0; i < localStorage.length; i += 1) {
         const key = localStorage.key(i);
         if (!key) continue;
-        if (key.indexOf(STORAGE_KEY) === 0 || key.indexOf("studyHubMath.v1") === 0) doomed.push(key);
+        if (key.indexOf(STORAGE_KEY) === 0 || key.indexOf("studyHubMath.v1") === 0
+            || key.indexOf(CHINESE_KEY_PREFIX) === 0) doomed.push(key);
       }
       doomed.forEach((key) => localStorage.removeItem(key));
     } catch (error) { /* ignore */ }

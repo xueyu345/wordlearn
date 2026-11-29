@@ -4,16 +4,25 @@
 
 ## [未发布]
 
+_暂无未发布变更_
+
+## [1.7.0] - 2026-11-29
+
 ### 新增
 - 班级试卷：老师可在「班级试卷」页给全班统一发卷（英语按单元抽词、数学按知识点出题），学生在线作答自动判分，成绩（总分 + 每题对错）回传给老师
 - 需要先在云端数据库执行 `database/migrations/20261129_class_papers.sql` 迁移
 - 语文专区新增「生词本」：生字卡片可一键把组词收进生词本，也支持手动添加词语 / 拼音 / 例句；支持听读、「已会了」巩固标记与搜索筛选，记录按年级独立保存
 - 项目更名「知小兜」（原「学习通」），网页版、PWA 清单、桌面版与小程序同步更新；本地存档 key 不变，学习记录不受影响
+- 新增 `tools/test-chinese.js`：34 项断言覆盖语文生词本（收录 / 手动添加 / 搜索 / 年级隔离 / 转义）与每日科普模块
 
 ### 修复
 - 恢复注册的邮箱 / 手机验证码流程：云服务已要求注册前先 `sendOtp` + `verifyOtp` 验证，纯邮箱密码注册会被上游拒绝；同时恢复手机号渠道与微信 / WorkBuddy 一键登录入口
 - 修复 `daily-fact.js` 引号未转义导致的语法错误：整个「每日科普」模块此前无法加载，现在恢复正常
 - 修复语文专区搜索框在「词语与语句」标签下不生效的问题：搜索现在对生字、例句、生词本三个列表都有效
+- 修复语文专区档案（生字 / 生词本 / 表达记录）未纳入备份导出与导入、换账号时未清理的问题；现在语文进度可备份恢复，也不会串到下一个账号
+- 加固「每日科普」：文案统一转义后再渲染、首屏工作台晚就绪时自动补挂、题库抽完时不再把重复条目塞进浏览历史
+- 同步网页发布副本与 `desktop/app/` 桌面副本：修复发布副本每日科普脚本语法错误、补齐更名与语文生词本，桌面版不再缺扩展模块
+- 修正更新日志底部的版本对比链接（此前指向不存在的仓库地址）
 
 ## [1.6.0] - 2026-11-29
 
@@ -64,11 +73,12 @@
 
 ---
 
-[未发布]: https://github.com/Sherwin/study-hub/compare/v1.6.0...HEAD
-[1.6.0]: https://github.com/Sherwin/study-hub/compare/v1.5.0...v1.6.0
-[1.5.0]: https://github.com/Sherwin/study-hub/compare/v1.4.0...v1.5.0
-[1.4.0]: https://github.com/Sherwin/study-hub/compare/v1.3.0...v1.4.0
-[1.3.0]: https://github.com/Sherwin/study-hub/compare/v1.2.0...v1.3.0
-[1.2.0]: https://github.com/Sherwin/study-hub/compare/v1.1.0...v1.2.0
-[1.1.0]: https://github.com/Sherwin/study-hub/compare/v1.0.0...v1.1.0
-[1.0.0]: https://github.com/Sherwin/study-hub/releases/tag/v1.0.0
+[未发布]: https://github.com/xueyu345/wordlearn/compare/v1.7.0...HEAD
+[1.7.0]: https://github.com/xueyu345/wordlearn/compare/v1.6.0...v1.7.0
+[1.6.0]: https://github.com/xueyu345/wordlearn/compare/v1.5.0...v1.6.0
+[1.5.0]: https://github.com/xueyu345/wordlearn/compare/v1.4.0...v1.5.0
+[1.4.0]: https://github.com/xueyu345/wordlearn/compare/v1.3.0...v1.4.0
+[1.3.0]: https://github.com/xueyu345/wordlearn/compare/v1.2.0...v1.3.0
+[1.2.0]: https://github.com/xueyu345/wordlearn/compare/v1.1.0...v1.2.0
+[1.1.0]: https://github.com/xueyu345/wordlearn/compare/v1.0.0...v1.1.0
+[1.0.0]: https://github.com/xueyu345/wordlearn/releases/tag/v1.0.0

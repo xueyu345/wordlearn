@@ -3,6 +3,8 @@
 
   const FACT_KEY = "wordlearn_daily_fact_v1";
   const $ = (s, r) => (r || document).querySelector(s);
+  const esc = (value) => String(value == null ? "" : value).replace(/[&<>"']/g, (c) =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
 
   // 科普知识库 - 与英语主题相关的趣味知识
   const FACTS = [
@@ -210,16 +212,16 @@
     return `
       <div class="wl-fact-head">
         <div class="wl-fact-title">
-          <span class="wl-fact-title-icon" style="${iconStyle}" aria-hidden="true">${fact.icon}</span>
+          <span class="wl-fact-title-icon" style="${iconStyle}" aria-hidden="true">${esc(fact.icon)}</span>
           <div>
-            <strong>${fact.title}</strong>
+            <strong>${esc(fact.title)}</strong>
             <small>每日小知识 · ${fact.category === 'animals' ? '动物' : fact.category === 'food' ? '食物' : fact.category === 'nature' ? '自然' : fact.category === 'body' ? '身体' : fact.category === 'tech' ? '科技' : '环保'}</small>
           </div>
         </div>
         <button class="wl-fact-refresh" type="button" data-fact-refresh aria-label="换一个">🔄 换一个</button>
       </div>
       <div class="wl-fact-content">
-        <p class="wl-fact-text">${fact.fact}</p>
+        <p class="wl-fact-text">${esc(fact.fact)}</p>
       </div>
       <div class="wl-fact-footer">
         <div class="wl-fact-counter">
@@ -264,8 +266,14 @@
       if (btn.hasAttribute("data-fact-refresh")) {
         // 换一个
         const newFact = getRandomFact(currentViewed);
-        currentViewed.push(newFact.category + newFact.title);
-        currentIndex = currentViewed.length - 1;
+        const factId = newFact.category + newFact.title;
+        const known = currentViewed.indexOf(factId);
+        if (known === -1) {
+          currentViewed.push(factId);
+          currentIndex = currentViewed.length - 1;
+        } else {
+          currentIndex = known;
+        }
         card.innerHTML = renderFact(newFact, currentIndex, currentViewed.length);
         
         // 更新存储
@@ -319,4 +327,6 @@
   window.addEventListener("hashchange", () => {
     if ((location.hash || "") === "#/dashboard" || (location.hash || "") === "#/home") tryMount();
   });
+  // 首屏没有 hashchange，延时补挂一次，避免工作台晚就绪时卡片不出现
+  setTimeout(tryMount, 400);
 })();

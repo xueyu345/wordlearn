@@ -1,0 +1,276 @@
+/**
+ * 语文专区（生字 / 生词本）+ 每日科普模块回归测试
+ *
+ * 纯 Node、无网络、无第三方依赖：用极简 DOM 模拟器把两个外挂 IIFE 真跑一遍，
+ * 覆盖生词收录 / 手动添加 / 巩固标记 / 移出 / 搜索 / 年级隔离 / 坏档兼容 / 转义，
+ * 以及每日科普的挂载与换一条。
+ *
+ * 运行：node tools/test-chinese.js
+ */
+"use strict";
+
+const fs = require("fs");
+const path = require("path");
+const vm = require("vm");
+
+const root = path.resolve(__dirname, "..");
+const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+let passed = 0;
+let failed = 0;
+const ok = (cond, msg) => {
+  if (cond) { passed += 1; console.log("  ✓ " + msg); }
+  else { failed += 1; console.log("  ✗ " + msg); }
+};
+
+/* ---------------- 极简 DOM ---------------- */
+class ClassList {
+  constructor() { this.set = new Set(); }
+  add(n) { this.set.add(n); }
+  remove(n) { this.set.delete(n); }
+  toggle(n, force) {
+    const on = force === undefined ? !this.set.has(n) : Boolean(force);
+    if (on) this.set.add(n); else this.set.delete(n);
+    return on;
+  }
+  contains(n) { return this.set.has(n); }
+}
+
+class El {
+  constructor(tag, doc, id) {
+    this.tagName = String(tag || "div").toUpperCase();
+    this.ownerDocument = doc;
+    this.id = id || "";
+    this.className = "";
+    this.dataset = {};
+    this.classList = new ClassList();
+    this.listeners = new Map();
+    this.attributes = new Map();
+    this.children = [];
+    this._innerHTML = "";
+    this._textContent = "";
+    this.value = "";
+    this.hidden = false;
+    this.parentNode = null;
+    this.nextSibling = null;
+    this._workbench = null;
+    this._factCard = null;
+    if (id) this.setAttribute("id", id);
+  }
+  setAttribute(k, v) { this.attributes.set(k, String(v)); if (k === "id") this.id = String(v); }
+  getAttribute(k) { return this.attributes.has(k) ? this.attributes.get(k) : null; }
+  hasAttribute(k) { return this.attributes.has(k); }
+  set innerHTML(v) { this._innerHTML = String(v); }
+  get innerHTML() { return this._innerHTML; }
+  set textContent(v) { this._textContent = String(v); }
+  get textContent() { return this._textContent; }
+  appendChild(child) { this.children.push(child); child.parentNode = this; return child; }
+  insertBefore(child) { this.children.push(child); child.parentNode = this; this._factCard = child; return child; }
+  remove() {}
+  addEventListener(type, fn) {
+    if (!this.listeners.has(type)) this.listeners.set(type, []);
+    this.listeners.get(type).push(fn);
+  }
+  dispatch(type, event) {
+    (this.listeners.get(type) || []).forEach((fn) => fn(event || { target: null, preventDefault() {} }));
+  }
+  querySelector(sel) {
+    if (sel === ".wl-workbench") return this._workbench;
+    if (sel === ".wl-fact-card") return this._factCard;
+    return null;
+  }
+  querySelectorAll() { return []; }
+  closest() { return null; }
+}
+
+const ids = [...html.matchAll(/id="([^"]+)"/g)].map((m) => m[1]);
+
+class Doc {
+  constructor() {
+    this.readyState = "complete";
+    this.title = "";
+    this.listeners = new Map();
+    this.registry = new Map();
+    this.head = new El("head", this);
+    this.body = new El("body", this);
+    ids.forEach((id) => {
+      const el = new El("div", this, id);
+      this.registry.set(id, el);
+    });
+    const view = this.registry.get("view-dashboard");
+    const workbench = new El("section", this);
+    workbench.className = "wl-workbench";
+    workbench.parentNode = view;
+    view._workbench = workbench;
+  }
+  querySelector(sel) {
+    if (typeof sel !== "string") return null;
+    if (sel.startsWith("#")) return this.registry.get(sel.slice(1)) || null;
+    return null;
+  }
+  querySelectorAll(sel) {
+    if (sel === "[data-cn-tab]") {
+      return ["characters", "sentences", "practice", "vocab"].map((name) => {
+        const b = new El("button", this);
+        b.dataset.cnTab = name;
+        return b;
+      });
+    }
+    return [];
+  }
+  createElement(tag) { return new El(tag, this); }
+  addEventListener(type, fn) {
+    if (!this.listeners.has(type)) this.listeners.set(type, []);
+    this.listeners.get(type).push(fn);
+  }
+  dispatch(type, event) {
+    (this.listeners.get(type) || []).forEach((fn) => fn(event || { target: null, preventDefault() {} }));
+  }
+}
+
+const document = new Doc();
+const storage = new Map();
+const localStorage = {
+  getItem: (k) => (storage.has(k) ? storage.get(k) : null),
+  setItem: (k, v) => storage.set(k, String(v)),
+  removeItem: (k) => storage.delete(k),
+  key: (i) => [...storage.keys()][i] || null,
+  get length() { return storage.size; }
+};
+const errors = [];
+const windowObj = {
+  document,
+  location: { hash: "#/chinese" },
+  localStorage,
+  speechSynthesis: { cancel() {}, speak() {} },
+  SpeechSynthesisUtterance: function (text) { this.text = text; },
+  addEventListener() {},
+  setTimeout: (fn) => { try { fn(); } catch (e) { errors.push("setTimeout: " + e.message); } return 1; },
+  console
+};
+windowObj.window = windowObj;
+windowObj.self = windowObj;
+
+const context = vm.createContext({
+  window: windowObj,
+  document,
+  localStorage,
+  location: windowObj.location,
+  setTimeout: windowObj.setTimeout,
+  console: { log() {}, warn() {}, error: (...a) => errors.push(a.join(" ")) },
+  Math, Date, JSON, Object, Array, String, Number, Boolean, Set, Map, Promise, Error, RegExp,
+  isNaN, parseInt, parseFloat
+});
+
+/* ---------------- 载入模块 ---------------- */
+function load(file) {
+  const code = fs.readFileSync(path.join(root, file), "utf8");
+  vm.runInContext(code, context, { filename: file, timeout: 5000 });
+}
+const $ = (id) => document.registry.get(id);
+const click = (map) => document.dispatch("click", {
+  target: { closest: (sel) => map[sel] || null },
+  preventDefault() {}
+});
+const savedOf = (grade) => {
+  try { return JSON.parse(localStorage.getItem("wordlearn.chinese.v1.g" + grade) || "{}"); }
+  catch (_) { return {}; }
+};
+
+console.log("\n[1] 模块加载");
+let loadOk = true;
+try { load("chinese-zone.js"); load("daily-fact.js"); }
+catch (e) { loadOk = false; console.log("  加载异常：" + e.message + "\n" + (e.stack || "").split("\n").slice(0, 4).join("\n")); }
+ok(loadOk, "chinese-zone.js / daily-fact.js 都能执行，无运行时异常");
+ok(typeof windowObj.renderChineseZone === "function", "语文专区已挂载 renderChineseZone");
+
+console.log("\n[2] 生字卡与一键收词");
+const grid = $("cnCharacterGrid");
+ok((grid.innerHTML.match(/cn-char-card/g) || []).length === 16, "一年级渲染 16 张生字卡");
+click({ "[data-cn-vocab]": { dataset: { cnVocab: "天空" } } });
+ok(savedOf(1).vocab.some((v) => v.w === "天空"), "点「＋ 生词」把组词收进生词本");
+ok(grid.innerHTML.includes("✓ 生词本"), "卡片按钮变成「✓ 生词本」");
+click({ "[data-cn-vocab]": { dataset: { cnVocab: "天空" } } });
+ok(!savedOf(1).vocab.some((v) => v.w === "天空"), "再点一次可取消收录（toggle）");
+click({ "[data-cn-vocab]": { dataset: { cnVocab: "天空" } } });
+
+console.log("\n[3] 手动添加生词与输入校验");
+$("cnVocabWord").value = "涟漪";
+$("cnVocabPinyin").value = "lián yī";
+$("cnVocabExample").value = "湖面泛起涟漪。";
+click({ "#cnVocabAdd": {} });
+ok(savedOf(1).vocab.some((v) => v.w === "涟漪" && v.pinyin === "lián yī"), "自定义词语 + 拼音 + 例句写进生词本");
+ok($("cnVocabNote").textContent.includes("已收进生词本"), "给出成功提示");
+ok($("cnVocabWord").value === "", "添加后输入框已清空");
+const beforeInvalid = savedOf(1).vocab.length;
+$("cnVocabWord").value = "abc123";
+click({ "#cnVocabAdd": {} });
+ok(savedOf(1).vocab.length === beforeInvalid, "非汉字输入被拒绝");
+$("cnVocabWord").value = "涟漪";
+click({ "#cnVocabAdd": {} });
+ok(savedOf(1).vocab.length === beforeInvalid, "重复词语不会重复收录");
+ok($("cnVocabNote").textContent.includes("已经在生词本"), "重复时给出提示");
+
+console.log("\n[4] 生词本标签页、搜索与状态");
+click({ "[data-cn-tab]": { dataset: { cnTab: "vocab" } } });
+ok($("cnVocab").hidden === false && $("cnCharacters").hidden === true, "切到生词本标签，其他面板隐藏");
+ok($("cnVocabList").innerHTML.includes("涟漪") && $("cnVocabList").innerHTML.includes("天空"), "生词本列出两条记录");
+ok($("cnCount").textContent.includes("生词本 2 个"), "计数显示生词本总数");
+$("cnSearch").value = "涟";
+document.dispatch("input", { target: { id: "cnSearch" }, preventDefault() {} });
+ok($("cnVocabList").innerHTML.includes("涟漪") && !$("cnVocabList").innerHTML.includes("天空"), "搜索框对生词本生效");
+$("cnSearch").value = "";
+document.dispatch("input", { target: { id: "cnSearch" }, preventDefault() {} });
+click({ "[data-cn-vdone]": { dataset: { cnVdone: "涟漪" } } });
+ok(savedOf(1).vocab.find((v) => v.w === "涟漪").done === true, "「已会了」标记已掌握");
+click({ "[data-cn-vdone]": { dataset: { cnVdone: "涟漪" } } });
+ok(savedOf(1).vocab.find((v) => v.w === "涟漪").done === false, "「再巩固」可取消掌握标记");
+click({ "[data-cn-vdel]": { dataset: { cnVdel: "涟漪" } } });
+ok(!savedOf(1).vocab.some((v) => v.w === "涟漪"), "「移出」从生词本删除");
+
+console.log("\n[5] 年级隔离 / 坏档兼容 / 转义");
+$("gradeSelect").value = "2";
+windowObj.renderChineseZone();
+ok(!savedOf(2).vocab || savedOf(2).vocab.length === 0, "二年级是独立档案，看不到一年级的生词");
+$("gradeSelect").value = "1";
+windowObj.renderChineseZone();
+ok(savedOf(1).vocab.some((v) => v.w === "天空"), "切回一年级记录仍在");
+localStorage.setItem("wordlearn.chinese.v1.g1", '{"mastered":"bad","sentences":null,"vocab":null}');
+let badOk = true;
+try { windowObj.renderChineseZone(); } catch (e) { badOk = false; }
+ok(badOk, "坏档 / 缺字段不会让页面崩溃");
+ok($("cnVocabList").innerHTML.includes("生词本还是空的"), "坏档后按空状态渲染，不残留坏数据");
+localStorage.setItem("wordlearn.chinese.v1.g1", JSON.stringify({
+  mastered: [], sentences: [], vocab: [{ w: "<b>危险</b>", pinyin: "", example: "<script>x</script>", done: false }]
+}));
+click({ "[data-cn-tab]": { dataset: { cnTab: "vocab" } } });
+windowObj.renderChineseZone();
+const vocabHtml = $("cnVocabList").innerHTML;
+ok(vocabHtml.includes("&lt;b&gt;") && !vocabHtml.includes("<b>危险</b>"), "词条文本经过 HTML 转义");
+ok(!vocabHtml.includes("<script>"), "例句里的脚本标签被转义，不会注入");
+
+console.log("\n[6] 每日科普模块");
+const view = $("view-dashboard");
+ok(Boolean(view._factCard), "卡片已挂到仪表盘工作台之后");
+ok((view._factCard.innerHTML || "").includes("每日小知识"), "卡片渲染出科普内容");
+const firstHtml = view._factCard.innerHTML;
+const refreshBtn = { hasAttribute: (a) => a === "data-fact-refresh" };
+view._factCard.dispatch("click", {
+  target: { closest: (sel) => (sel === "button" ? refreshBtn : null) },
+  preventDefault() {}
+});
+ok(view._factCard.innerHTML !== firstHtml, "点「换一个」切换了科普内容");
+const factStore = JSON.parse(localStorage.getItem("wordlearn_daily_fact_v1") || "{}");
+ok(Array.isArray(factStore.viewed) && factStore.viewed.length > 0, "浏览历史已写入本地存储");
+ok(errors.length === 0, "运行期间没有 console.error / 回调异常");
+
+console.log("\n[7] 静态一致性（语文备份链路）");
+const src = fs.readFileSync(path.join(root, "index.html"), "utf8");
+ok(src.includes('const CHINESE_KEY_PREFIX = "wordlearn.chinese.v1."'), "语文存档键前缀已定义");
+ok(/key\.indexOf\(CHINESE_KEY_PREFIX\) !== 0\) continue/.test(src), "导出备份会带上语文档案");
+ok(/Object\.keys\(payload\.profiles\)[\s\S]{0,200}CHINESE_KEY_PREFIX/.test(src), "导入备份会恢复语文档案");
+ok(/doomed\.push\(key\)[\s\S]{0,120}CHINESE_KEY_PREFIX/.test(src) || /CHINESE_KEY_PREFIX\) === 0\) doomed/.test(src), "换账号清理会清掉语文档案");
+
+console.log("\n══════════════════════════════════════════════");
+console.log("通过 " + passed + " / " + (passed + failed));
+if (failed) { console.log("失败 " + failed + " 项"); process.exit(1); }
+console.log("全部通过 ✅");
