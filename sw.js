@@ -21,6 +21,7 @@ const SHELL_ASSETS = [
   "./math-problems.js",
   "./chinese-zone.js",
   "./daily-workbench.js",
+  "./daily-fact.js",
   "./pet-badges.js",
   "./parent-center.js",
   "./study-groups.js",
