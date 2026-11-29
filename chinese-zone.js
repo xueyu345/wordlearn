@@ -28,36 +28,89 @@
   };
   const prompts = ["认真","发现","勇敢","整齐","突然","因为……所以……","虽然……但是……","一边……一边……","不仅……还……"];
   const keyFor = (grade) => "wordlearn.chinese.v1.g" + grade;
+  // 生字单元：每 8 个字算一单元，供「单元选择」切换
+  const UNIT_SIZE = 8;
+  const QUIZ_LENGTH = 10;
+  const STROKE_CDN = "https://cdn.jsdelivr.net/npm/hanzi-writer-data@2.0.1/";
+  const strokeFailed = new Set();
+  const unitChunkCache = {};
   let activeTab = "characters";
   let currentPrompt = 0;
   let currentGrade = 1;
-  let saved = { mastered: [], sentences: [], vocab: [] };
+  let unitIndex = -1; // -1 = 全部生字
+  let practiceMode = "write"; // write | quiz
+  let quiz = null;
+  let saved = { mastered: [], sentences: [], vocab: [], quiz: {} };
   const esc = (value) => String(value).replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
   const gradeName = (n) => ["","一年级","二年级","三年级","四年级","五年级","六年级"][n] || "一年级";
   const todayText = () => new Date().toLocaleDateString("zh-CN");
   function loadState() {
-    try { saved = JSON.parse(localStorage.getItem(keyFor(currentGrade)) || '{"mastered":[],"sentences":[],"vocab":[]}'); }
-    catch (_) { saved = { mastered: [], sentences: [], vocab: [] }; }
-    if (!saved || typeof saved !== "object") saved = { mastered: [], sentences: [], vocab: [] };
+    try { saved = JSON.parse(localStorage.getItem(keyFor(currentGrade)) || '{"mastered":[],"sentences":[],"vocab":[],"quiz":{}}'); }
+    catch (_) { saved = { mastered: [], sentences: [], vocab: [], quiz: {} }; }
+    if (!saved || typeof saved !== "object") saved = { mastered: [], sentences: [], vocab: [], quiz: {} };
     if (!Array.isArray(saved.mastered)) saved.mastered = [];
     if (!Array.isArray(saved.sentences)) saved.sentences = [];
     if (!Array.isArray(saved.vocab)) saved.vocab = [];
+    saved.mastered = [...new Set(saved.mastered.filter((x) => typeof x === "string" && x))];
+    saved.sentences = saved.sentences
+      .filter((x) => x && typeof x.text === "string" && x.text)
+      .map((x) => ({
+        text: x.text,
+        word: typeof x.word === "string" ? x.word : "",
+        date: typeof x.date === "string" ? x.date : ""
+      }))
+      .slice(-30);
+    saved.vocab = saved.vocab
+      .filter((v) => v && typeof v === "object" && typeof v.w === "string" && v.w)
+      .filter((v, i, arr) => arr.findIndex((x) => x.w === v.w) === i);
+    if (!saved.quiz || typeof saved.quiz !== "object") saved.quiz = {};
+    ["plays", "best", "correct", "total"].forEach((key) => {
+      if (!Number.isFinite(saved.quiz[key])) saved.quiz[key] = 0;
+    });
   }
   function saveState() {
     try { localStorage.setItem(keyFor(currentGrade), JSON.stringify(saved)); }
     catch (_) { /* private browsing storage may be unavailable */ }
   }
   function currentWords() { return gradeData[currentGrade] || gradeData[1]; }
+  function unitChunks() {
+    if (!unitChunkCache[currentGrade]) {
+      const words = currentWords();
+      const chunks = [];
+      for (let i = 0; i < words.length; i += UNIT_SIZE) chunks.push(words.slice(i, i + UNIT_SIZE));
+      unitChunkCache[currentGrade] = chunks;
+    }
+    return unitChunkCache[currentGrade];
+  }
+  function visibleWords() {
+    const chunks = unitChunks();
+    if (unitIndex >= 0 && chunks[unitIndex]) return chunks[unitIndex];
+    return currentWords();
+  }
+  function unitName(i) { return "第" + ["一","二","三","四","五","六"][i] + "单元"; }
   function searchQuery() { return ($("#cnSearch")?.value || "").trim().toLowerCase(); }
-  function renderCharacters() {
+  function renderUnitBar() {
+    const bar = $("#cnUnitBar");
+    if (!bar) return;
+    const chunks = unitChunks();
+    const chips = ['<button class="cn-unit-chip' + (unitIndex === -1 ? ' on' : '') + '" type="button" data-cn-unit="-1">全部生字 · ' + currentWords().length + '</button>'];
+    chunks.forEach((chunk, i) => {
+      chips.push('<button class="cn-unit-chip' + (unitIndex === i ? ' on' : '') + '" type="button" data-cn-unit="' + i + '">' + esc(unitName(i)) + ' · ' + chunk.length + ' 字</button>');
+    });
+    bar.innerHTML = chips.join("");
+  }
+  function renderCharacters(refreshUnitBar) {
     const grid = $("#cnCharacterGrid");
     if (!grid) return;
+    if (refreshUnitBar !== false) renderUnitBar();
     const query = searchQuery();
-    const rows = currentWords().filter((w) => w.join(" ").toLowerCase().includes(query));
+    const masteredSet = new Set(saved.mastered);
+    const vocabSet = new Set(saved.vocab.map((v) => v.w));
+    const rows = visibleWords().filter((w) => w.join(" ").toLowerCase().includes(query));
     grid.innerHTML = rows.map((w) => {
-      const done = saved.mastered.includes(w[0]);
-      const inVocab = saved.vocab.some((v) => v.w === w[3]);
-      return '<article class="cn-char-card' + (done ? ' mastered' : '') + '">' +
+      const done = masteredSet.has(w[0]);
+      const inVocab = vocabSet.has(w[3]);
+      return '<article class="cn-char-card' + (done ? ' mastered' : '') + '" data-cn-char="' + esc(w[0]) + '">' +
         '<div class="cn-char-main">' + esc(w[0]) + '</div><div class="cn-char-pinyin">' + esc(w[1]) + '</div>' +
         '<div class="cn-char-meta">部首：' + esc(w[2]) + '</div><div class="cn-char-words">组词：' + esc(w[3]) + '</div>' +
         '<div class="cn-char-example">' + esc(w[4]) + '</div><div class="cn-char-actions">' +
@@ -65,7 +118,10 @@
         '<button class="cn-mini-btn ' + (done ? 'done' : '') + '" type="button" data-cn-master="' + esc(w[0]) + '">' + (done ? '✓ 已认识' : '标记认识') + '</button>' +
         '<button class="cn-mini-btn ' + (inVocab ? 'on' : '') + '" type="button" data-cn-vocab="' + esc(w[3]) + '">' + (inVocab ? '✓ 生词本' : '＋ 生词') + '</button></div></article>';
     }).join("") || '<p class="chinese-empty">没有找到匹配的生字，试试其他关键词。</p>';
-    $("#cnCount").textContent = "本年级 " + currentWords().length + " 个练习字 · 已认识 " + saved.mastered.length + " 个 · 生词本 " + saved.vocab.length + " 个";
+    const chunks = unitChunks();
+    const inUnit = unitIndex >= 0 && chunks[unitIndex];
+    const scope = inUnit ? unitName(unitIndex) + " · " : "";
+    $("#cnCount").textContent = scope + "显示 " + rows.length + "/" + currentWords().length + " 字 · 已认识 " + saved.mastered.length + " 个 · 生词本 " + saved.vocab.length + " 个";
   }
   function renderSentences() {
     const list = $("#cnSentenceList");
@@ -101,7 +157,7 @@
     $("#cnCount").textContent = "生词本 " + saved.vocab.length + " 个 · 待巩固 " + todo + " 个";
   }
   function renderActive() {
-    if (activeTab === "characters") renderCharacters();
+    if (activeTab === "characters") renderCharacters(false);
     else if (activeTab === "sentences") renderSentences();
     else if (activeTab === "vocab") renderVocab();
   }
@@ -152,12 +208,373 @@
     Object.assign(item, patch);
     saveState(); renderVocab();
   }
+
+  /* ---------- 生字练习窗：田字格 + 部首 + 分步笔画 ---------- */
+  const strokeCache = {};
+  let modalEl = null;
+  let modalWord = null;   // 当前弹窗展示的生字条目 [字,拼音,部首,组词,例句]
+  let strokeData = null;  // { strokes:[path...], medians:[...] }
+  let strokeStep = 0;     // 已揭示的笔画数
+  let strokePlaying = false;
+  let strokeTimer = null;
+
+  function speakCn(text) {
+    if (!("speechSynthesis" in window) || !text) return;
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = "zh-CN"; utterance.rate = 0.82;
+    window.speechSynthesis.speak(utterance);
+  }
+
+  function ensureModal() {
+    if (modalEl) return modalEl;
+    const mask = document.createElement("div");
+    mask.className = "cn-modal-mask";
+    mask.id = "cnCharModal";
+    mask.hidden = true;
+    mask.innerHTML =
+      '<div class="cn-modal" role="dialog" aria-modal="true" aria-label="生字练习">' +
+        '<div class="cn-modal-head"><div><h3 id="cnmTitle"></h3><small id="cnmSub"></small></div>' +
+        '<button class="cn-modal-close" type="button" id="cnmClose" aria-label="关闭">✕</button></div>' +
+        '<div class="cn-modal-grid">' +
+          '<div class="cn-tianzige"><span class="cn-tz-char" id="cnmChar"></span></div>' +
+          '<div class="cn-modal-info">' +
+            '<p>拼音：<b id="cnmPinyin"></b></p>' +
+            '<p>部首：<b id="cnmRadical"></b>　组词：<b id="cnmWord"></b></p>' +
+            '<p>笔画：<b id="cnmStrokeCount">—</b>　笔顺：<b id="cnmStrokeState">加载中…</b></p>' +
+            '<p class="cn-modal-example" id="cnmExample"></p>' +
+          '</div>' +
+        '</div>' +
+        '<div class="cn-stroke-box">' +
+          '<svg class="cn-stroke-svg" id="cnmSvg" viewBox="0 0 1024 1024" aria-label="笔顺演示"></svg>' +
+          '<div class="cn-stroke-side">' +
+            '<div class="cn-stroke-count" id="cnmStep">第 0 / 0 笔</div>' +
+            '<div class="cn-stroke-hint">点击「下一笔」逐笔显示，也可以自动播放看完整笔顺。</div>' +
+            '<div class="cn-stroke-btns">' +
+              '<button class="cn-stroke-btn" type="button" id="cnmPrev">‹ 上一笔</button>' +
+              '<button class="cn-stroke-btn" type="button" id="cnmNext">下一笔 ›</button>' +
+              '<button class="cn-stroke-btn" type="button" id="cnmAuto">▶ 自动播放</button>' +
+              '<button class="cn-stroke-btn" type="button" id="cnmReset">↺ 重来</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+        '<p class="cn-modal-fallback" id="cnmFallback" hidden>笔顺数据需要联网加载，田字格和字义不受影响。</p>' +
+        '<div class="cn-modal-actions">' +
+          '<button class="cn-mini-btn" type="button" id="cnmSpeak">🔊 听读</button>' +
+          '<button class="cn-mini-btn" type="button" id="cnmMaster"></button>' +
+          '<button class="cn-mini-btn" type="button" id="cnmVocab"></button>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(mask);
+    mask.addEventListener("click", (e) => { if (e.target === mask) closeCharModal(); });
+    $("#cnmClose").addEventListener("click", closeCharModal);
+    $("#cnmSpeak").addEventListener("click", () => { if (modalWord) speakCn(modalWord[0] + "，" + modalWord[1]); });
+    $("#cnmMaster").addEventListener("click", () => {
+      if (!modalWord) return;
+      const c = modalWord[0];
+      saved.mastered = saved.mastered.includes(c) ? saved.mastered.filter((x) => x !== c) : saved.mastered.concat(c);
+      saveState(); renderCharacters(false); syncModalActions();
+    });
+    $("#cnmVocab").addEventListener("click", () => {
+      if (!modalWord) return;
+      toggleCardVocab(modalWord[3]);
+      syncModalActions();
+    });
+    $("#cnmPrev").addEventListener("click", () => stepStroke(-1));
+    $("#cnmNext").addEventListener("click", () => stepStroke(1));
+    $("#cnmReset").addEventListener("click", () => { stopStrokePlay(); strokeStep = 0; renderStrokes(); });
+    $("#cnmAuto").addEventListener("click", () => {
+      if (strokePlaying) { stopStrokePlay(); return; }
+      if (!strokeData || !strokeData.strokes || !strokeData.strokes.length) return;
+      if (strokeStep >= strokeData.strokes.length) strokeStep = 0;
+      strokePlaying = true;
+      $("#cnmAuto").textContent = "⏸ 暂停";
+      strokeTimer = setInterval(() => {
+        if (strokeStep >= strokeData.strokes.length) { stopStrokePlay(); return; }
+        strokeStep += 1; renderStrokes();
+      }, 650);
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && modalEl && !modalEl.hidden) closeCharModal();
+    });
+    modalEl = mask;
+    return mask;
+  }
+
+  function syncModalActions() {
+    if (!modalWord) return;
+    const done = saved.mastered.includes(modalWord[0]);
+    $("#cnmMaster").textContent = done ? "✓ 已认识" : "标记认识";
+    $("#cnmMaster").classList.toggle("done", done);
+    const inVocab = saved.vocab.some((v) => v.w === modalWord[3]);
+    $("#cnmVocab").textContent = inVocab ? "✓ 生词本" : "＋ 生词";
+    $("#cnmVocab").classList.toggle("on", inVocab);
+  }
+
+  function renderStrokes() {
+    const svg = $("#cnmSvg");
+    if (!svg || !strokeData || !strokeData.strokes) return;
+    const total = strokeData.strokes.length;
+    svg.innerHTML = strokeData.strokes.map((d, i) => {
+      const cls = i < strokeStep ? "cn-stroke-done" : (i === strokeStep ? "cn-stroke-current" : "");
+      return '<path class="' + cls + '" d="' + d + '"></path>';
+    }).join("");
+    $("#cnmStep").textContent = "第 " + Math.min(strokeStep, total) + " / " + total + " 笔";
+    $("#cnmPrev").disabled = strokeStep <= 0;
+    $("#cnmNext").disabled = strokeStep >= total;
+    $("#cnmStrokeState").textContent = strokeStep >= total && total > 0 ? "已完成" : "练习中";
+  }
+
+  function stepStroke(delta) {
+    if (!strokeData || !strokeData.strokes) return;
+    strokeStep = Math.max(0, Math.min(strokeData.strokes.length, strokeStep + delta));
+    renderStrokes();
+  }
+
+  function stopStrokePlay() {
+    strokePlaying = false;
+    if (strokeTimer) { clearInterval(strokeTimer); strokeTimer = null; }
+    const btn = $("#cnmAuto");
+    if (btn) btn.textContent = "▶ 自动播放";
+  }
+
+  function loadStrokes(ch) {
+    strokeData = null; strokeStep = 0; stopStrokePlay();
+    const url = STROKE_CDN + encodeURIComponent(ch) + ".json";
+    if (strokeCache[url]) { strokeData = strokeCache[url]; afterStrokeLoad(); return; }
+    $("#cnmStrokeCount").textContent = "—";
+    $("#cnmStrokeState").textContent = strokeFailed.has(url) ? "不可用" : "加载中…";
+    $("#cnmSvg").innerHTML = "";
+    $("#cnmFallback").hidden = !strokeFailed.has(url);
+    if (strokeFailed.has(url)) return;
+    fetch(url)
+      .then((r) => { if (!r.ok) throw new Error("http " + r.status); return r.json(); })
+      .then((data) => {
+        strokeCache[url] = data;
+        if (modalWord && modalWord[0] === ch) { strokeData = data; afterStrokeLoad(); }
+      })
+      .catch(() => {
+        strokeFailed.add(url);
+        if (modalWord && modalWord[0] === ch) {
+          $("#cnmStrokeCount").textContent = "—";
+          $("#cnmStrokeState").textContent = "不可用";
+          $("#cnmFallback").hidden = false;
+        }
+      });
+  }
+
+  function afterStrokeLoad() {
+    if (!strokeData) return;
+    const total = (strokeData.strokes || []).length;
+    $("#cnmStrokeCount").textContent = total + " 画";
+    renderStrokes();
+  }
+
+  function openCharModal(w) {
+    const mask = ensureModal();
+    modalWord = w;
+    $("#cnmChar").textContent = w[0];
+    $("#cnmTitle").textContent = "生字 · " + w[0];
+    $("#cnmSub").textContent = gradeName(currentGrade) + (unitIndex >= 0 && unitChunks()[unitIndex] ? " · " + unitName(unitIndex) : "");
+    $("#cnmPinyin").textContent = w[1];
+    $("#cnmRadical").textContent = w[2];
+    $("#cnmWord").textContent = w[3];
+    $("#cnmExample").textContent = w[4] ? "例句：" + w[4] : "";
+    syncModalActions();
+    loadStrokes(w[0]);
+    mask.hidden = false;
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeCharModal() {
+    stopStrokePlay();
+    if (modalEl) modalEl.hidden = true;
+    document.body.style.overflow = "";
+    modalWord = null;
+  }
+
+  /* ---------- 生字闯关：看拼音/看字/认词语的小测验 ---------- */
+  function shuffle(list) {
+    const arr = list.slice();
+    for (let i = arr.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+    }
+    return arr;
+  }
+  function buildOptions(correct, candidates, getText) {
+    const seen = new Set([correct]);
+    const options = [{ text: correct, correct: true }];
+    for (const item of shuffle(candidates)) {
+      if (options.length >= 4) break;
+      const text = getText(item);
+      if (!text || seen.has(text)) continue;
+      seen.add(text);
+      options.push({ text, correct: false });
+    }
+    return shuffle(options);
+  }
+  function quizTypesFor(word) {
+    const types = ["pinyin", "sound"];
+    if (word[3] && word[3].includes(word[0])) types.push("word");
+    return types;
+  }
+  function makeQuizItem(word, pool) {
+    const distractors = pool.filter((w) => w !== word);
+    const types = quizTypesFor(word);
+    const type = types[Math.floor(Math.random() * types.length)];
+    if (type === "word") {
+      const wordDistractors = distractors.filter((w) => !(w[3] || "").includes(word[0]));
+      return {
+        word, type,
+        hint: "选出包含这个字的词语",
+        question: word[0],
+        options: buildOptions(word[3], wordDistractors.length ? wordDistractors : distractors, (w) => w[3])
+      };
+    }
+    if (type === "sound") {
+      return {
+        word, type,
+        hint: "看汉字，选出正确的拼音",
+        question: word[0],
+        options: buildOptions(word[1], distractors, (w) => w[1])
+      };
+    }
+    const pinyinDistractors = distractors.filter((w) => w[1] !== word[1]);
+    return {
+      word, type,
+      hint: "看拼音，选出正确的汉字",
+      question: word[1],
+      options: buildOptions(word[0], pinyinDistractors.length ? pinyinDistractors : distractors, (w) => w[0])
+    };
+  }
+  function startQuiz() {
+    const pool = shuffle(currentWords());
+    quiz = {
+      grade: currentGrade,
+      items: pool.slice(0, Math.min(QUIZ_LENGTH, pool.length)).map((w) => makeQuizItem(w, pool)),
+      index: 0,
+      score: 0,
+      locked: false,
+      selectedIndex: -1,
+      feedback: "",
+      done: false
+    };
+  }
+  function quizExplanation(item) {
+    const w = item.word;
+    return "「" + w[0] + "」" + w[1] + " · 组词：" + w[3] + (w[4] ? " · 例句：" + w[4] : "");
+  }
+  function answerQuiz(optionIndex) {
+    if (!quiz || quiz.done) return;
+    const item = quiz.items[quiz.index];
+    const option = item && item.options[optionIndex];
+    if (!option) return;
+    if (quiz.locked) {
+      if (optionIndex === quiz.selectedIndex) return;
+      const previous = item.options[quiz.selectedIndex];
+      if (previous && previous.correct) quiz.score -= 1;
+      if (option.correct) quiz.score += 1;
+      quiz.selectedIndex = optionIndex;
+      quiz.feedback = (option.correct ? "回答正确！" : "答错啦，正确答案是「" + item.options.find((o) => o.correct).text + "」。") + quizExplanation(item);
+      renderQuiz();
+      return;
+    }
+    quiz.locked = true;
+    quiz.selectedIndex = optionIndex;
+    if (option.correct) quiz.score += 1;
+    quiz.feedback = (option.correct ? "回答正确！" : "答错啦，正确答案是「" + item.options.find((o) => o.correct).text + "」。") + quizExplanation(item);
+    renderQuiz();
+  }
+  function nextQuiz() {
+    if (!quiz || quiz.done || !quiz.locked) return;
+    if (quiz.index < quiz.items.length - 1) {
+      quiz.index += 1;
+      quiz.locked = false;
+      quiz.selectedIndex = -1;
+      quiz.feedback = "";
+      renderQuiz();
+      return;
+    }
+    quiz.done = true;
+    saved.quiz.plays += 1;
+    saved.quiz.correct += quiz.score;
+    saved.quiz.total += quiz.items.length;
+    if (quiz.score > saved.quiz.best) saved.quiz.best = quiz.score;
+    saveState();
+    renderQuiz();
+  }
+  function renderQuiz() {
+    const title = $("#cnQuizTitle");
+    const meta = $("#cnQuizMeta");
+    const question = $("#cnQuizQuestion");
+    const optionsBox = $("#cnQuizOptions");
+    const feedback = $("#cnQuizFeedback");
+    const nextBtn = $("#cnQuizNext");
+    const stats = $("#cnQuizStats");
+    if (!title || !meta || !question || !optionsBox || !feedback || !nextBtn) return;
+    if (!quiz || quiz.grade !== currentGrade || !quiz.items.length) startQuiz();
+    if (stats) {
+      stats.textContent = "已闯关 " + saved.quiz.plays + " 次 · 历史最佳 " + saved.quiz.best + " 分 · 累计正确 " + saved.quiz.correct + "/" + saved.quiz.total;
+    }
+    if (quiz.done) {
+      const rate = quiz.items.length ? Math.round((quiz.score / quiz.items.length) * 100) : 0;
+      title.textContent = "闯关完成";
+      meta.textContent = "本次得分 " + quiz.score + " / " + quiz.items.length + " · 正确率 " + rate + "%";
+      question.innerHTML = "<b>" + (rate >= 80 ? "太棒了，生字越来越熟！" : rate >= 60 ? "不错，继续巩固薄弱字。" : "别灰心，再来一轮会更稳。") + "</b>";
+      optionsBox.innerHTML = "";
+      feedback.textContent = "点击「再来一轮」随机生成新的题目。";
+      feedback.className = "cn-quiz-feedback";
+      nextBtn.disabled = true;
+      nextBtn.textContent = "下一题";
+      return;
+    }
+    const item = quiz.items[quiz.index];
+    title.textContent = item.hint;
+    meta.textContent = "第 " + (quiz.index + 1) + " / " + quiz.items.length + " 题 · 得分 " + quiz.score;
+    question.innerHTML = "<b>" + esc(item.question) + "</b>";
+    optionsBox.innerHTML = item.options.map((option, i) => {
+      let cls = "cn-quiz-option";
+      if (quiz.locked) {
+        if (option.correct) cls += " right";
+        else if (i === quiz.selectedIndex) cls += " wrong";
+        else cls += " dim";
+      }
+      return '<button class="' + cls + '" type="button" data-cn-quiz-option="' + i + '">' + esc(option.text) + "</button>";
+    }).join("");
+    feedback.textContent = quiz.feedback;
+    feedback.className = "cn-quiz-feedback" + (quiz.locked ? (quiz.items[quiz.index].options[quiz.selectedIndex].correct ? " good" : " bad") : "");
+    nextBtn.disabled = !quiz.locked;
+    nextBtn.textContent = quiz.index === quiz.items.length - 1 ? "查看成绩" : "下一题";
+  }
+  function syncPracticeMode() {
+    document.querySelectorAll("[data-cn-practice]").forEach((button) => {
+      const on = button.dataset.cnPractice === practiceMode;
+      button.classList.toggle("active", on);
+      button.setAttribute("aria-selected", String(on));
+    });
+    const writeWrap = $("#cnPracticeWrite");
+    const quizWrap = $("#cnPracticeQuiz");
+    if (writeWrap) writeWrap.hidden = practiceMode !== "write";
+    if (quizWrap) quizWrap.hidden = practiceMode !== "quiz";
+  }
+  function renderPractice() {
+    syncPracticeMode();
+    if (practiceMode === "quiz") renderQuiz();
+    else renderPrompt();
+  }
+  function setPracticeMode(mode) {
+    practiceMode = mode === "quiz" ? "quiz" : "write";
+    renderPractice();
+  }
+
   function renderHistory() {
     const box = $("#cnHistory");
     if (!box) return;
-    box.innerHTML = saved.sentences.length ? saved.sentences.slice().reverse().map((item) =>
-      '<div class="cn-history-item">' + esc(item.text) + '<small>' + esc(item.word) + ' · ' + esc(item.date) + '</small></div>'
-    ).join("") : '<p class="chinese-empty">还没有保存的句子，写下第一句吧！</p>';
+    box.innerHTML = saved.sentences.length ? saved.sentences.slice().reverse().map((item) => {
+      const meta = [item.word, item.date].filter(Boolean).join(" · ");
+      return '<div class="cn-history-item">' + esc(item.text) + (meta ? '<small>' + esc(meta) + '</small>' : "") + '</div>';
+    }).join("") : '<p class="chinese-empty">还没有保存的句子，写下第一句吧！</p>';
   }
   function showTab(tab) {
     activeTab = tab;
@@ -176,7 +593,7 @@
     if (tab === "characters") renderCharacters();
     if (tab === "sentences") renderSentences();
     if (tab === "vocab") renderVocab();
-    if (tab === "practice") { renderHistory(); renderPrompt(); }
+    if (tab === "practice") { renderHistory(); renderPractice(); }
   }
   function renderPrompt() {
     $("#cnPromptWord").textContent = prompts[currentPrompt];
@@ -188,40 +605,41 @@
     const gradeSelect = $("#gradeSelect");
     currentGrade = Math.max(1, Math.min(6, Number(gradeSelect ? gradeSelect.value : 1) || 1));
     loadState();
+    if (unitIndex >= unitChunks().length) unitIndex = -1;
     $("#chineseGradeNote").textContent = "人教版学习方向 · " + gradeName(currentGrade) + " · 基础练习";
     showTab(activeTab);
   }
   document.addEventListener("click", (event) => {
     const tab = event.target.closest("[data-cn-tab]");
     if (tab) { showTab(tab.dataset.cnTab); return; }
+    const practiceModeBtn = event.target.closest("[data-cn-practice]");
+    if (practiceModeBtn) { setPracticeMode(practiceModeBtn.dataset.cnPractice); return; }
+    const quizOption = event.target.closest("[data-cn-quiz-option]");
+    if (quizOption) { answerQuiz(Number(quizOption.dataset.cnQuizOption)); return; }
+    if (event.target.closest("#cnQuizNext")) { nextQuiz(); return; }
+    if (event.target.closest("#cnQuizRestart")) { startQuiz(); renderQuiz(); return; }
+    const unitChip = event.target.closest("[data-cn-unit]");
+    if (unitChip) { unitIndex = Number(unitChip.dataset.cnUnit); renderCharacters(); return; }
+    const card = event.target.closest(".cn-char-card");
+    if (card && !event.target.closest("button")) {
+      const ch = card.dataset.cnChar;
+      const w = currentWords().find((x) => x[0] === ch);
+      if (w) { openCharModal(w); return; }
+    }
     const master = event.target.closest("[data-cn-master]");
     if (master) {
       const char = master.dataset.cnMaster;
       saved.mastered = saved.mastered.includes(char) ? saved.mastered.filter((x) => x !== char) : saved.mastered.concat(char);
-      saveState(); renderCharacters(); return;
+      saveState(); renderCharacters(false); return;
     }
     const speak = event.target.closest("[data-cn-speak]");
-    if (speak) {
-      const text = speak.dataset.cnSpeak;
-      if ("speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-        const utterance = new SpeechSynthesisUtterance(text);
-        utterance.lang = "zh-CN"; utterance.rate = 0.82;
-        window.speechSynthesis.speak(utterance);
-      }
-      return;
-    }
+    if (speak) { speakCn(speak.dataset.cnSpeak); return; }
     const vocabBtn = event.target.closest("[data-cn-vocab]");
     if (vocabBtn) { toggleCardVocab(vocabBtn.dataset.cnVocab); return; }
     const vSpeak = event.target.closest("[data-cn-vspeak]");
     if (vSpeak) {
       const text = vSpeak.dataset.cnVex ? vSpeak.dataset.cnVex + "。" + vSpeak.dataset.cnVspeak : vSpeak.dataset.cnVspeak;
-      if ("speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-        const utterance = new SpeechSynthesisUtterance(text);
-        utterance.lang = "zh-CN"; utterance.rate = 0.82;
-        window.speechSynthesis.speak(utterance);
-      }
+      speakCn(text);
       return;
     }
     const vDone = event.target.closest("[data-cn-vdone]");
@@ -253,6 +671,7 @@
       if (location.hash.startsWith("#/chinese")) renderChineseZone();
     });
   }, { once: true });
+  window.addEventListener("hashchange", () => { if (modalEl && !modalEl.hidden) closeCharModal(); });
   window.renderChineseZone = renderChineseZone;
   if (location.hash.startsWith("#/chinese")) {
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", renderChineseZone, { once: true });

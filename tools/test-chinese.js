@@ -115,6 +115,13 @@ class Doc {
         return b;
       });
     }
+    if (sel === "[data-cn-practice]") {
+      return ["write", "quiz"].map((name) => {
+        const b = new El("button", this);
+        b.dataset.cnPractice = name;
+        return b;
+      });
+    }
     return [];
   }
   createElement(tag) { return new El(tag, this); }
@@ -226,6 +233,28 @@ click({ "[data-cn-vdone]": { dataset: { cnVdone: "涟漪" } } });
 ok(savedOf(1).vocab.find((v) => v.w === "涟漪").done === false, "「再巩固」可取消掌握标记");
 click({ "[data-cn-vdel]": { dataset: { cnVdel: "涟漪" } } });
 ok(!savedOf(1).vocab.some((v) => v.w === "涟漪"), "「移出」从生词本删除");
+
+console.log("\n[4.5] 生字闯关测验");
+click({ "[data-cn-tab]": { dataset: { cnTab: "practice" } } });
+ok($("cnPracticeWrite").hidden === false && $("cnPracticeQuiz").hidden === true, "仿写练习默认显示写句子模式");
+click({ "[data-cn-practice]": { dataset: { cnPractice: "quiz" } } });
+ok($("cnPracticeQuiz").hidden === false && $("cnPracticeWrite").hidden === true, "切换到生字闯关模式");
+ok($("cnQuizMeta").textContent.includes("第 1 / 10 题"), "闯关生成 10 道题");
+ok((($("cnQuizOptions").innerHTML.match(/data-cn-quiz-option/g) || []).length) >= 2, "每题至少两个选项");
+const answerCurrentCorrectly = () => {
+  click({ "[data-cn-quiz-option]": { dataset: { cnQuizOption: "0" } } });
+  const html = $("cnQuizOptions").innerHTML;
+  const right = html.match(/class="cn-quiz-option right"[^>]*data-cn-quiz-option="(\d+)"/);
+  if (right) click({ "[data-cn-quiz-option]": { dataset: { cnQuizOption: right[1] } } });
+};
+for (let i = 0; i < 10; i += 1) {
+  answerCurrentCorrectly();
+  click({ "#cnQuizNext": {} });
+}
+ok($("cnQuizMeta").textContent.includes("本次得分 10 / 10"), "全部答对后显示满分成绩");
+const quizStats = savedOf(1).quiz || {};
+ok(quizStats.plays === 1 && quizStats.best === 10 && quizStats.correct === 10 && quizStats.total === 10, "闯关成绩写入年级存档");
+click({ "[data-cn-tab]": { dataset: { cnTab: "vocab" } } });
 
 console.log("\n[5] 年级隔离 / 坏档兼容 / 转义");
 $("gradeSelect").value = "2";

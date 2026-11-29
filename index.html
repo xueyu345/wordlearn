@@ -3,7 +3,7 @@
 <meta charset="UTF-8" data-page-node-id="KbLwznVdxCeK8U1xUvXwpa">
 <meta name="viewport" content="width=device-width, initial-scale=1.0" data-page-node-id="yqfGlyoHn17GzT8OiVSj7v">
 <meta name="theme-color" content="#FFF7EC" data-page-node-id="n6dupYV33EkHCf3lphvfuw">
-<meta name="description" content="知小兜 —— 小学生的英语单词、语文生字与数学错题学习空间。英语可选全国通用版 / 人教 PEP / 外研版，数学可选通用版 / 北师大版 / 人教版，一到六年级 650 个单词，记录按年级 + 教材独立保存。" data-page-node-id="B1HA0FBc1eZy9M5F8XthNW">
+<meta name="description" content="知小兜 —— 小学生的英语单词、语文生字与数学错题学习空间。英语可选全国通用版 / 人教 PEP / 外研版 / 沪教牛津版，数学可选通用版 / 北师大版 / 人教版，一到六年级 774 个单词，记录按年级 + 教材独立保存。" data-page-node-id="B1HA0FBc1eZy9M5F8XthNW">
 <title data-page-node-id="NVXi0sYPHaOIc8cMf9BUXO">知小兜 · 小学生英语单词、语文生字与数学错题本</title>
 <link rel="manifest" href="manifest.json" data-page-node-id="JzVkSKVz6ZFTHzshvzb1hx">
 <link rel="icon" type="image/svg+xml" href="icons/icon.svg" data-page-node-id="T7t0KZSDy0HtsL3YdRONhr">
@@ -2353,6 +2353,62 @@
   .cn-vocab-example { margin: 6px 0 0; color: #8B7F9B; font-size: 11.5px; line-height: 1.6; }
   .cn-vocab-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
   @media (max-width: 760px) { .cn-vocab-add { grid-template-columns: 1fr 1fr; } }
+  .chinese-mode-switch { display: flex; gap: 8px; padding: 5px; margin-bottom: 14px; border: 1px solid var(--line); border-radius: 17px; background: rgba(255,255,255,.72); }
+  .chinese-mode-btn { flex: 1; min-height: 40px; padding: 7px 10px; border-radius: 13px; color: var(--muted); font-size: 13px; font-weight: 800; }
+  .chinese-mode-btn.active { color: #fff; background: linear-gradient(135deg,var(--orange),#FF6F61); box-shadow: 0 4px 0 #D95732; }
+  .cn-quiz-meta { margin-top: 6px; color: var(--muted); font-size: 12px; font-weight: 800; }
+  .cn-quiz-question { margin: 18px 0 12px; padding: 16px; border-radius: 16px; background: #F7F4FF; text-align: center; }
+  .cn-quiz-question b { display: block; font-size: 34px; line-height: 1.2; color: #5D4AC8; }
+  .cn-quiz-options { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+  .cn-quiz-option { min-height: 52px; padding: 10px; border: 1.5px solid var(--line); border-radius: 14px; background: #fff; font-size: 17px; font-weight: 900; color: #4A3A63; transition: transform .16s ease, border-color .16s ease, background .16s ease; }
+  .cn-quiz-option:hover:not(:disabled) { border-color: #C9BEFF; transform: translateY(-2px); }
+  .cn-quiz-option:disabled { cursor: default; }
+  .cn-quiz-option.right { border-color: var(--green); background: #EAFBF3; color: #1E7A4D; }
+  .cn-quiz-option.wrong { border-color: var(--red); background: #FFF0F1; color: #B33A45; }
+  .cn-quiz-option.dim { opacity: .55; }
+  .cn-quiz-feedback { min-height: 20px; margin-top: 12px; font-size: 12.5px; font-weight: 800; color: #6A568B; line-height: 1.6; }
+  .cn-quiz-feedback.good { color: var(--green); }
+  .cn-quiz-feedback.bad { color: var(--red); }
+  .cn-unit-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 13px; }
+  .cn-unit-chip { min-height: 34px; padding: 0 14px; border-radius: 99px; border: 1px solid var(--line); background: #fff; color: #6A568B; font-size: 11.5px; font-weight: 800; }
+  .cn-unit-chip.on { background: #5D4AC8; border-color: #5D4AC8; color: #fff; box-shadow: 0 4px 12px rgba(93,74,200,.25); }
+  .cn-char-card { cursor: pointer; }
+  /* ---------- 生字练习窗 ---------- */
+  .cn-modal-mask { position: fixed; inset: 0; z-index: 1200; display: grid; place-items: center; padding: 18px; background: rgba(52,43,69,.42); backdrop-filter: blur(3px); }
+  .cn-modal { width: min(680px, 100%); max-height: min(92vh, 860px); overflow: auto; border-radius: 24px; background: #FFFDF8; box-shadow: 0 30px 80px rgba(52,43,69,.35); padding: 22px; }
+  .cn-modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+  .cn-modal-head h3 { margin: 0; font-size: 20px; color: #4A3A63; }
+  .cn-modal-head small { display: block; margin-top: 4px; color: #D97735; font-weight: 800; font-size: 13px; }
+  .cn-modal-close { flex: 0 0 auto; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: #fff; color: var(--muted); font-size: 15px; font-weight: 800; }
+  .cn-modal-grid { display: grid; grid-template-columns: 220px 1fr; gap: 18px; align-items: start; }
+  .cn-tianzige { position: relative; aspect-ratio: 1; border: 2.5px solid #D8CFFA; border-radius: 14px; background: linear-gradient(160deg,#FBFAFF,#F4F0FF); display: grid; place-items: center; }
+  .cn-tianzige::before, .cn-tianzige::after { content: ""; position: absolute; background: rgba(112,87,245,.16); }
+  .cn-tianzige::before { left: 50%; top: 6%; bottom: 6%; width: 1.5px; transform: translateX(-50%); }
+  .cn-tianzige::after { top: 50%; left: 6%; right: 6%; height: 1.5px; transform: translateY(-50%); }
+  .cn-tz-char { font-size: clamp(72px, 20vw, 110px); font-weight: 900; color: #4A3A63; line-height: 1; }
+  .cn-modal-info p { margin: 8px 0; font-size: 13px; color: #6E617C; line-height: 1.7; }
+  .cn-modal-info b { color: #4A3A63; }
+  .cn-modal-info .cn-modal-example { color: #8B7F9B; font-size: 12px; }
+  .cn-stroke-box { margin-top: 16px; border: 1px solid var(--line); border-radius: 18px; background: #fff; padding: 14px; display: grid; grid-template-columns: 1fr 150px; gap: 14px; align-items: center; }
+  .cn-stroke-svg { width: 100%; aspect-ratio: 1; max-height: 300px; }
+  .cn-stroke-svg path { fill: #D9D0F2; transition: fill .18s ease; }
+  .cn-stroke-svg path.cn-stroke-done { fill: #7057F5; }
+  .cn-stroke-svg path.cn-stroke-current { fill: #FFC93C; }
+  .cn-stroke-side { display: flex; flex-direction: column; gap: 8px; }
+  .cn-stroke-count { font-size: 15px; font-weight: 900; color: #4A3A63; }
+  .cn-stroke-hint { font-size: 11px; color: var(--muted); line-height: 1.6; }
+  .cn-stroke-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+  .cn-stroke-btn { min-height: 32px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--line); background: #F8F5FF; color: #6A568B; font-size: 11px; font-weight: 800; }
+  .cn-stroke-btn:hover { background: #EFE9FF; }
+  .cn-stroke-btn:disabled { opacity: .4; }
+  .cn-modal-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .cn-modal-fallback { margin-top: 10px; font-size: 11px; color: #B08968; }
+  @media (max-width: 640px) {
+    .cn-modal { padding: 16px; border-radius: 20px; }
+    .cn-modal-grid { grid-template-columns: 1fr; }
+    .cn-tianzige { max-width: 220px; margin: 0 auto; width: 100%; }
+    .cn-stroke-box { grid-template-columns: 1fr; }
+  }
   .chinese-sentence-list { display: grid; grid-template-columns: repeat(auto-fit,minmax(240px,1fr)); gap: 12px; }
   .cn-sentence-card { padding: 17px; border: 1px solid var(--line); border-radius: 18px; background: #fff; box-shadow: var(--shadow-sm); }
   .cn-sentence-card p { font-size: 15px; line-height: 1.9; font-weight: 700; }
@@ -2385,6 +2441,8 @@
     .cn-char-main { font-size: 42px; }
     .chinese-toolbar { align-items: flex-start; flex-direction: column; }
     .chinese-search { width: 100%; max-width: none; }
+    .cn-quiz-options { grid-template-columns: 1fr; }
+    .cn-quiz-question b { font-size: 28px; }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -4006,7 +4064,8 @@
       <span class="chinese-count" id="cnCount">正在准备内容…</span>
     </div>
     <div id="cnCharacters" class="chinese-panel">
-      <div class="chinese-tip">点汉字卡片查看拼音、部首和组词，也可以点击 🔊 听读音。</div>
+      <div class="chinese-tip">点汉字卡片查看拼音、部首和组词，也可以点击 🔊 听读音；点卡片空白处可打开生字练习窗（田字格 + 笔顺）。</div>
+      <div class="cn-unit-bar" id="cnUnitBar" role="tablist" aria-label="生字单元"></div>
       <div class="chinese-card-grid" id="cnCharacterGrid"></div>
     </div>
     <div id="cnSentences" class="chinese-panel" hidden>
@@ -4014,18 +4073,39 @@
       <div class="chinese-sentence-list" id="cnSentenceList"></div>
     </div>
     <div id="cnPractice" class="chinese-panel" hidden>
-      <div class="chinese-practice-card">
-        <span class="chinese-kicker">今日表达练习</span>
-        <h2 id="cnPromptTitle">试着用一个词语写句子</h2>
-        <p id="cnPromptText">选择下面的提示，写出自己的句子吧。</p>
-        <div class="chinese-word-prompt" id="cnPromptWord">认真</div>
-        <label class="chinese-answer-label" for="cnAnswer">我的句子</label>
-        <textarea id="cnAnswer" rows="3" maxlength="160" placeholder="例如：我认真地完成了今天的阅读任务。"></textarea>
-        <div class="chinese-practice-actions">
-          <button class="btn btn-soft" type="button" id="cnNewPrompt">换一个提示</button>
-          <button class="btn btn-primary" type="button" id="cnSaveAnswer">保存练习</button>
+      <div class="chinese-mode-switch" role="tablist" aria-label="练习方式">
+        <button class="chinese-mode-btn active" type="button" data-cn-practice="write" role="tab" aria-selected="true">✍️ 仿写句子</button>
+        <button class="chinese-mode-btn" type="button" data-cn-practice="quiz" role="tab" aria-selected="false">🎯 生字闯关</button>
+      </div>
+      <div id="cnPracticeWrite">
+        <div class="chinese-practice-card">
+          <span class="chinese-kicker">今日表达练习</span>
+          <h2 id="cnPromptTitle">试着用一个词语写句子</h2>
+          <p id="cnPromptText">选择下面的提示，写出自己的句子吧。</p>
+          <div class="chinese-word-prompt" id="cnPromptWord">认真</div>
+          <label class="chinese-answer-label" for="cnAnswer">我的句子</label>
+          <textarea id="cnAnswer" rows="3" maxlength="160" placeholder="例如：我认真地完成了今天的阅读任务。"></textarea>
+          <div class="chinese-practice-actions">
+            <button class="btn btn-soft" type="button" id="cnNewPrompt">换一个提示</button>
+            <button class="btn btn-primary" type="button" id="cnSaveAnswer">保存练习</button>
+          </div>
+          <p class="chinese-save-note" id="cnPracticeNote" aria-live="polite">写完后可以保存，练习记录只保存在本机。</p>
         </div>
-        <p class="chinese-save-note" id="cnPracticeNote" aria-live="polite">写完后可以保存，练习记录只保存在本机。</p>
+      </div>
+      <div id="cnPracticeQuiz" hidden>
+        <div class="chinese-practice-card cn-quiz-card">
+          <span class="chinese-kicker">生字闯关</span>
+          <h2 id="cnQuizTitle">看拼音，选出正确的字</h2>
+          <p class="cn-quiz-meta" id="cnQuizMeta">准备开始…</p>
+          <div class="cn-quiz-question" id="cnQuizQuestion"><b>—</b></div>
+          <div class="cn-quiz-options" id="cnQuizOptions"></div>
+          <p class="cn-quiz-feedback" id="cnQuizFeedback" aria-live="polite"></p>
+          <div class="chinese-practice-actions">
+            <button class="btn btn-primary" type="button" id="cnQuizNext" disabled>下一题</button>
+            <button class="btn btn-soft" type="button" id="cnQuizRestart">再来一轮</button>
+          </div>
+          <p class="chinese-save-note" id="cnQuizStats"></p>
+        </div>
       </div>
       <div class="chinese-history-card"><h3>📒 我的表达记录</h3><div id="cnHistory"><p class="chinese-empty">还没有保存的句子，写下第一句吧！</p></div></div>
     </div>
@@ -4713,7 +4793,7 @@
   let TOTAL_WORDS = 0;
   let GOAL = 10;
   // 应用版本：显示在设置页「关于」，改动较大时手动加一
-  const APP_VERSION = "1.7.0";
+  const APP_VERSION = "1.8.0";
   let dataReady = false;
   let wordDataFailed = false;
 

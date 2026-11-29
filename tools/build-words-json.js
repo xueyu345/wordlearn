@@ -28,14 +28,14 @@ const run = (code, label, sandbox) => {
 const sandbox = {};
 run(readSource("books-en.js"), "books-en.js", sandbox);
 
-// 词库分片：words-grade-*.js（通用版分年级）+ words-pep.js + words-fltrp.js
-const SHARD_PATTERN = /^words-(grade-.*|pep|fltrp)\.js$/;
+// 词库分片：words-grade-*.js（通用版分年级）+ words-pep.js + words-fltrp.js + words-shjox*.js（沪教牛津五上）
+const SHARD_PATTERN = /^words-(grade-.*|pep|fltrp|shjox.*)\.js$/;
 const shards = fs
   .readdirSync(root)
   .filter((name) => SHARD_PATTERN.test(name))
   .sort();
 
-["words-pep.js", "words-fltrp.js"].forEach((name) => {
+["words-pep.js", "words-fltrp.js", "words-shjox.js", "words-shjox-b.js"].forEach((name) => {
   if (!shards.includes(name)) throw new Error("缺少词库分片：" + name);
 });
 
@@ -79,7 +79,7 @@ data.units.forEach((unit) => {
   if (!unit.id || !unit.name) problems.push("单元缺少 id 或 name：" + JSON.stringify(unit.name || unit.id));
   if (!Array.isArray(unit.words) || unit.words.length === 0) problems.push(unit.id + " 没有单词");
   if (!unit.book) {
-    problems.push(unit.id + " 缺少 book 字段（general / pep / fltrp）");
+    problems.push(unit.id + " 缺少 book 字段（general / pep / fltrp / shjox）");
   } else if (!bookIds.has(unit.book)) {
     problems.push(unit.id + " 的 book 不合法：" + unit.book);
   }
@@ -95,9 +95,13 @@ data.units.forEach((unit) => {
     stats[key].units += 1;
     stats[key].words += (unit.words || []).length;
   }
+  // 必填：w / zh / emoji；ipa / en / cn 为可选（如课本词组没有音标），缺省补空串
   (unit.words || []).forEach((word, index) => {
-    ["w", "ipa", "zh", "emoji", "en", "cn"].forEach((key) => {
+    ["w", "zh", "emoji"].forEach((key) => {
       if (!word[key]) problems.push(unit.id + "[" + index + "] 缺少字段 " + key);
+    });
+    ["ipa", "en", "cn"].forEach((key) => {
+      if (word[key] == null) word[key] = "";
     });
   });
   if (seen.has(unit.id)) problems.push("重复单元 id：" + unit.id);

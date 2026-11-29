@@ -52,5 +52,19 @@ window.EN_BOOKS = [
       6: ["Module 1 Places", "Module 2 Ways to go", "Module 3 Plans",
         "Module 4 Pen pals", "Module 5 Jobs and dreams", "Module 6 Feelings"]
     }
+  },
+  {
+    id: "shjox",
+    name: "沪教牛津版 · 五年级上册",
+    short: "沪教牛津",
+    note: "上海教育出版社《英语（沪教牛津版）》五年级上册（2026 秋季学期用书），共 8 个单元，词汇取自课本书末 Word list（粗体为核心词汇，加 * 者为 2022 年版课标二级词）",
+    editions: [5],
+    color: "#8B5CF6",
+    outline: {
+      5: ["Unit 1 What do you do at the weekend?", "Unit 2 How do we stay healthy?",
+        "Unit 3 What do you know about different countries?", "Unit 4 What's interesting about holidays?",
+        "Unit 5 What are living things?", "Unit 6 Why should we take care of the Earth?",
+        "Unit 7 How do we celebrate festivals?", "Unit 8 How does music make us feel?"]
+    }
   }
 ];
