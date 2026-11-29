@@ -31,43 +31,126 @@
   let activeTab = "characters";
   let currentPrompt = 0;
   let currentGrade = 1;
-  let saved = { mastered: [], sentences: [] };
+  let saved = { mastered: [], sentences: [], vocab: [] };
   const esc = (value) => String(value).replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
   const gradeName = (n) => ["","一年级","二年级","三年级","四年级","五年级","六年级"][n] || "一年级";
+  const todayText = () => new Date().toLocaleDateString("zh-CN");
   function loadState() {
-    try { saved = JSON.parse(localStorage.getItem(keyFor(currentGrade)) || '{"mastered":[],"sentences":[]}'); }
-    catch (_) { saved = { mastered: [], sentences: [] }; }
-    if (!saved || !Array.isArray(saved.mastered) || !Array.isArray(saved.sentences)) saved = { mastered: [], sentences: [] };
+    try { saved = JSON.parse(localStorage.getItem(keyFor(currentGrade)) || '{"mastered":[],"sentences":[],"vocab":[]}'); }
+    catch (_) { saved = { mastered: [], sentences: [], vocab: [] }; }
+    if (!saved || typeof saved !== "object") saved = { mastered: [], sentences: [], vocab: [] };
+    if (!Array.isArray(saved.mastered)) saved.mastered = [];
+    if (!Array.isArray(saved.sentences)) saved.sentences = [];
+    if (!Array.isArray(saved.vocab)) saved.vocab = [];
   }
   function saveState() {
     try { localStorage.setItem(keyFor(currentGrade), JSON.stringify(saved)); }
     catch (_) { /* private browsing storage may be unavailable */ }
   }
   function currentWords() { return gradeData[currentGrade] || gradeData[1]; }
+  function searchQuery() { return ($("#cnSearch")?.value || "").trim().toLowerCase(); }
   function renderCharacters() {
     const grid = $("#cnCharacterGrid");
     if (!grid) return;
-    const query = ($("#cnSearch")?.value || "").trim().toLowerCase();
+    const query = searchQuery();
     const rows = currentWords().filter((w) => w.join(" ").toLowerCase().includes(query));
     grid.innerHTML = rows.map((w) => {
       const done = saved.mastered.includes(w[0]);
+      const inVocab = saved.vocab.some((v) => v.w === w[3]);
       return '<article class="cn-char-card' + (done ? ' mastered' : '') + '">' +
         '<div class="cn-char-main">' + esc(w[0]) + '</div><div class="cn-char-pinyin">' + esc(w[1]) + '</div>' +
         '<div class="cn-char-meta">部首：' + esc(w[2]) + '</div><div class="cn-char-words">组词：' + esc(w[3]) + '</div>' +
         '<div class="cn-char-example">' + esc(w[4]) + '</div><div class="cn-char-actions">' +
         '<button class="cn-mini-btn" type="button" data-cn-speak="' + esc(w[0]) + '">🔊 听读</button>' +
-        '<button class="cn-mini-btn ' + (done ? 'done' : '') + '" type="button" data-cn-master="' + esc(w[0]) + '">' + (done ? '✓ 已认识' : '标记认识') + '</button></div></article>';
+        '<button class="cn-mini-btn ' + (done ? 'done' : '') + '" type="button" data-cn-master="' + esc(w[0]) + '">' + (done ? '✓ 已认识' : '标记认识') + '</button>' +
+        '<button class="cn-mini-btn ' + (inVocab ? 'on' : '') + '" type="button" data-cn-vocab="' + esc(w[3]) + '">' + (inVocab ? '✓ 生词本' : '＋ 生词') + '</button></div></article>';
     }).join("") || '<p class="chinese-empty">没有找到匹配的生字，试试其他关键词。</p>';
-    $("#cnCount").textContent = "本年级 " + currentWords().length + " 个练习字 · 已认识 " + saved.mastered.length + " 个";
+    $("#cnCount").textContent = "本年级 " + currentWords().length + " 个练习字 · 已认识 " + saved.mastered.length + " 个 · 生词本 " + saved.vocab.length + " 个";
   }
   function renderSentences() {
     const list = $("#cnSentenceList");
     if (!list) return;
-    list.innerHTML = (sentenceData[currentGrade] || sentenceData[1]).map((item) =>
+    const query = searchQuery();
+    const rows = (sentenceData[currentGrade] || sentenceData[1]).filter((item) =>
+      !query || item.join(" ").toLowerCase().includes(query));
+    list.innerHTML = rows.map((item) =>
       '<article class="cn-sentence-card"><p>' + esc(item[1]) + '</p><small>' + esc(item[0]) + ' · ' + esc(item[2]) + '</small>' +
       '<button type="button" data-cn-speak="' + esc(item[1]) + '">🔊 朗读例句</button></article>'
-    ).join("");
-    $("#cnCount").textContent = "本年级 " + (sentenceData[currentGrade] || []).length + " 组表达示例";
+    ).join("") || '<p class="chinese-empty">没有找到匹配的例句，试试其他关键词。</p>';
+    $("#cnCount").textContent = "本年级 " + (sentenceData[currentGrade] || []).length + " 组表达示例"
+      + (rows.length !== (sentenceData[currentGrade] || []).length ? " · 筛选出 " + rows.length + " 组" : "");
+  }
+  function renderVocab() {
+    const list = $("#cnVocabList");
+    if (!list) return;
+    const query = searchQuery();
+    const rows = saved.vocab.filter((v) =>
+      !query || [v.w, v.pinyin, v.char, v.example].join(" ").toLowerCase().includes(query));
+    list.innerHTML = rows.length ? rows.map((v) => {
+      const done = Boolean(v.done);
+      const meta = [v.char ? "字：" + v.char : "", v.pinyin || "", v.date || ""].filter(Boolean).join(" · ");
+      return '<article class="cn-vocab-item' + (done ? ' done' : '') + '">' +
+        '<div class="cn-vocab-head"><b>' + esc(v.w) + '</b><small>' + esc(meta) + '</small></div>' +
+        (v.example ? '<p class="cn-vocab-example">' + esc(v.example) + '</p>' : '') +
+        '<div class="cn-vocab-actions">' +
+        '<button class="cn-mini-btn" type="button" data-cn-vspeak="' + esc(v.w) + '" data-cn-vex="' + esc(v.example || "") + '">🔊 听读</button>' +
+        '<button class="cn-mini-btn ' + (done ? 'done' : '') + '" type="button" data-cn-vdone="' + esc(v.w) + '">' + (done ? '↩️ 再巩固' : '✓ 已会了') + '</button>' +
+        '<button class="cn-mini-btn" type="button" data-cn-vdel="' + esc(v.w) + '">🗑 移出</button></div></article>';
+    }).join("") : '<p class="chinese-empty">生词本还是空的。点生字卡片上的「＋ 生词」，或在上面手动添加吧。</p>';
+    const todo = saved.vocab.filter((v) => !v.done).length;
+    $("#cnCount").textContent = "生词本 " + saved.vocab.length + " 个 · 待巩固 " + todo + " 个";
+  }
+  function renderActive() {
+    if (activeTab === "characters") renderCharacters();
+    else if (activeTab === "sentences") renderSentences();
+    else if (activeTab === "vocab") renderVocab();
+  }
+  function toggleCardVocab(word) {
+    const source = currentWords().find((w) => w[3] === word);
+    const exists = saved.vocab.find((v) => v.w === word);
+    if (exists) {
+      saved.vocab = saved.vocab.filter((v) => v.w !== word);
+    } else {
+      saved.vocab.push({
+        w: word,
+        char: source ? source[0] : "",
+        pinyin: source ? source[1] : "",
+        example: source ? source[4] : "",
+        date: todayText(),
+        done: false
+      });
+    }
+    saveState(); renderActive();
+  }
+  function addCustomVocab() {
+    const word = ($("#cnVocabWord").value || "").trim();
+    const note = $("#cnVocabNote");
+    if (!/^[一-龥·]{1,12}$/.test(word)) {
+      if (note) note.textContent = "请填写 1–12 个汉字组成的词语。";
+      return;
+    }
+    if (saved.vocab.some((v) => v.w === word)) {
+      if (note) note.textContent = "「" + word + "」已经在生词本里啦。";
+      return;
+    }
+    saved.vocab.push({
+      w: word,
+      char: "",
+      pinyin: ($("#cnVocabPinyin").value || "").trim(),
+      example: ($("#cnVocabExample").value || "").trim(),
+      date: todayText(),
+      done: false
+    });
+    saveState();
+    $("#cnVocabWord").value = ""; $("#cnVocabPinyin").value = ""; $("#cnVocabExample").value = "";
+    if (note) note.textContent = "已收进生词本，记得常回来巩固哦！";
+    renderVocab();
+  }
+  function updateVocab(word, patch) {
+    const item = saved.vocab.find((v) => v.w === word);
+    if (!item) return;
+    Object.assign(item, patch);
+    saveState(); renderVocab();
   }
   function renderHistory() {
     const box = $("#cnHistory");
@@ -86,11 +169,13 @@
     $("#cnCharacters").hidden = tab !== "characters";
     $("#cnSentences").hidden = tab !== "sentences";
     $("#cnPractice").hidden = tab !== "practice";
+    $("#cnVocab").hidden = tab !== "vocab";
     $("#cnSearch").hidden = tab === "practice";
     $("#cnCount").hidden = tab === "practice";
     $("#cnSearch").value = "";
     if (tab === "characters") renderCharacters();
     if (tab === "sentences") renderSentences();
+    if (tab === "vocab") renderVocab();
     if (tab === "practice") { renderHistory(); renderPrompt(); }
   }
   function renderPrompt() {
@@ -126,6 +211,27 @@
       }
       return;
     }
+    const vocabBtn = event.target.closest("[data-cn-vocab]");
+    if (vocabBtn) { toggleCardVocab(vocabBtn.dataset.cnVocab); return; }
+    const vSpeak = event.target.closest("[data-cn-vspeak]");
+    if (vSpeak) {
+      const text = vSpeak.dataset.cnVex ? vSpeak.dataset.cnVex + "。" + vSpeak.dataset.cnVspeak : vSpeak.dataset.cnVspeak;
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = "zh-CN"; utterance.rate = 0.82;
+        window.speechSynthesis.speak(utterance);
+      }
+      return;
+    }
+    const vDone = event.target.closest("[data-cn-vdone]");
+    if (vDone) { updateVocab(vDone.dataset.cnVdone, { done: !saved.vocab.find((v) => v.w === vDone.dataset.cnVdone)?.done }); return; }
+    const vDel = event.target.closest("[data-cn-vdel]");
+    if (vDel) {
+      saved.vocab = saved.vocab.filter((v) => v.w !== vDel.dataset.cnVdel);
+      saveState(); renderVocab(); return;
+    }
+    if (event.target.closest("#cnVocabAdd")) { addCustomVocab(); return; }
     if (event.target.closest("#cnNewPrompt")) {
       currentPrompt = (currentPrompt + 1) % prompts.length; renderPrompt(); return;
     }
@@ -138,8 +244,8 @@
       $("#cnPracticeNote").textContent = "保存成功！继续练习，让表达越来越清楚。";
     }
   });
-  const search = document.addEventListener("input", (event) => {
-    if (event.target && event.target.id === "cnSearch") renderCharacters();
+  document.addEventListener("input", (event) => {
+    if (event.target && event.target.id === "cnSearch") renderActive();
   });
   document.addEventListener("DOMContentLoaded", () => {
     const gradeSelect = $("#gradeSelect");

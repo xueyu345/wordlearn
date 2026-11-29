@@ -9,7 +9,9 @@ const path = require("path");
 const ROOT = path.resolve(__dirname, "..", "..");
 const DEST = path.resolve(__dirname, "..", "app");
 
-const FILES = ["index.html", "words.json", "math-problems.js", "sw.js", "manifest.json", "books-en.js"];
+const FILES = ["index.html", "words.json", "math-problems.js", "sw.js", "manifest.json", "books-en.js",
+  "chinese-zone.js", "daily-workbench.js", "daily-fact.js", "pet-badges.js",
+  "parent-center.js", "study-groups.js", "classroom.js", "class-papers.js"];
 const DIRS = ["icons"];
 
 function copyFile(name) {

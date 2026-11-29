@@ -1,7 +1,7 @@
 {
   "name": "study-hub-desktop",
-  "version": "1.6.0",
-  "description": "学习通 · 小学生英语单词与数学错题本（Windows 桌面版）",
+  "version": "1.7.0",
+  "description": "知小兜 · 小学生英语单词与数学错题本（Windows 桌面版）",
   "main": "main.js",
   "author": "Sherwin",
   "license": "MIT",
@@ -19,7 +19,7 @@
   },
   "build": {
     "appId": "com.sherwin.studyhub",
-    "productName": "学习通",
+    "productName": "知小兜",
     "copyright": "Copyright © 2026 Sherwin",
     "directories": {
       "output": "dist"
@@ -44,10 +44,10 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "学习通"
+      "shortcutName": "知小兜"
     },
     "portable": {
-      "artifactName": "学习通-便携版-${version}.${ext}"
+      "artifactName": "知小兜-便携版-${version}.${ext}"
     }
   }
 }

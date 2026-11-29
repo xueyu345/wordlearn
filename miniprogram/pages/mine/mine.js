@@ -321,7 +321,7 @@ Page({
           return
         }
         if (!payload || payload.version !== 2 || !payload.profiles) {
-          U.toast('这不是学习通的备份文件')
+          U.toast('这不是知小兜的备份文件')
           return
         }
         const keys = Object.keys(payload.profiles).filter(function (k) { return !!payload.profiles[k]; })

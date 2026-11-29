@@ -33,6 +33,7 @@ wechatcode/
 
 # 临时预览/截图目录
 .shots/
+.playwright-cli/
 
 # 桌面版（Electron）产物：网页副本、图标、安装包
 desktop/app/

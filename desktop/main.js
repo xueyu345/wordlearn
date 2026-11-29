@@ -1,4 +1,4 @@
-/* 学习通 · Windows 桌面版主进程
+/* 知小兜 · Windows 桌面版主进程
  *
  * 两种模式：
  *   离线模式（默认）：把 app/ 下的网页副本起成本地 http 服务，完全不依赖网络
@@ -32,7 +32,7 @@ if (!electronApi || typeof electronApi !== "object" || !electronApi.app) {
     } catch (_) {}
   }
   process.stderr.write(
-    "学习通启动失败：Electron 正以 Node 模式运行（环境变量 ELECTRON_RUN_AS_NODE 被设置了）。\n" +
+    "知小兜启动失败：Electron 正以 Node 模式运行（环境变量 ELECTRON_RUN_AS_NODE 被设置了）。\n" +
       "开发模式请用 env -u ELECTRON_RUN_AS_NODE npx electron . 启动。\n"
   );
   process.exit(1);
@@ -128,7 +128,7 @@ async function createWindow() {
     y: typeof s.y === "number" ? s.y : undefined,
     minWidth: 380,
     minHeight: 620,
-    title: "学习通",
+    title: "知小兜",
     backgroundColor: "#FFF7EC",
     autoHideMenuBar: true,
     icon: path.join(__dirname, "build", "icon.ico"),
@@ -145,7 +145,7 @@ async function createWindow() {
 
   // 窗口内只放行本地服务 / 正式站；其它一律交给系统浏览器
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
-    if (isAllowed(url)) return { action: "allow", overrideBrowserWindowOptions: { title: "学习通" } };
+    if (isAllowed(url)) return { action: "allow", overrideBrowserWindowOptions: { title: "知小兜" } };
     shell.openExternal(url);
     return { action: "deny" };
   });
@@ -242,7 +242,7 @@ function createTray() {
   } catch (_) {
     return false;
   }
-  tray.setToolTip(`学习通 v${VERSION}`);
+  tray.setToolTip(`知小兜 v${VERSION}`);
   tray.on("click", toggleWindow);
   tray.on("double-click", toggleWindow);
   updateTrayMenu();
@@ -254,7 +254,7 @@ function updateTrayMenu() {
   const visible = mainWindow && !mainWindow.isDestroyed() && mainWindow.isVisible();
   tray.setContextMenu(
     Menu.buildFromTemplate([
-      { label: visible ? "隐藏窗口" : "打开 学习通", click: toggleWindow },
+      { label: visible ? "隐藏窗口" : "打开 知小兜", click: toggleWindow },
       { type: "separator" },
       {
         label: "离线模式（本地词库，断网可用）",
@@ -280,7 +280,7 @@ function updateTrayMenu() {
           buildMenu();
         }
       },
-      { label: `关于 学习通（v${VERSION}）`, click: showAbout },
+      { label: `关于 知小兜（v${VERSION}）`, click: showAbout },
       { type: "separator" },
       { label: "退出", click: quitApp }
     ])
@@ -310,7 +310,7 @@ function showBalloonOnce() {
   try {
     tray.displayBalloon({
       iconType: "info",
-      title: "学习通还在后台运行",
+      title: "知小兜还在后台运行",
       content: "点右下角这个图标可以重新打开窗口；要彻底退出，右键它选「退出」。"
     });
   } catch (_) {}
@@ -345,8 +345,8 @@ function switchMode(next) {
 function showAbout() {
   dialog.showMessageBox(mainWindow, {
     type: "info",
-    title: "关于 学习通",
-    message: "学习通 · 小学生英语单词与数学错题本",
+    title: "关于 知小兜",
+    message: "知小兜 · 小学生英语单词与数学错题本",
     detail: [
       `版本 ${VERSION}`,
       `当前模式：${mode === "online" ? "在线（云同步 + AI 讲题）" : "离线（本地词库，断网可用）"}`,
@@ -422,7 +422,7 @@ function buildMenu() {
     },
     {
       label: "帮助",
-      submenu: [{ label: `关于 学习通（v${VERSION}）`, click: showAbout }]
+      submenu: [{ label: `关于 知小兜（v${VERSION}）`, click: showAbout }]
     }
   ];
   Menu.setApplicationMenu(Menu.buildFromTemplate(template));

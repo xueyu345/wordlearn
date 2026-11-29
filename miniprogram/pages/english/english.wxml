@@ -7,7 +7,7 @@
       <text>{{gradeLabel}} · {{bookName}} · 每天 10 分钟</text>
     </view>
     <view class="hero-title">每天一点点<text class="hero-title-block">单词记得牢！</text></view>
-    <view class="hero-desc">听一听、读一读、拼一拼，跟着学习通把英语单词装进口袋。今天也来认识 {{goal}} 个新朋友吧！</view>
+    <view class="hero-desc">听一听、读一读、拼一拼，跟着知小兜把英语单词装进口袋。今天也来认识 {{goal}} 个新朋友吧！</view>
     <view class="hero-actions">
       <view class="btn btn-white" bindtap="startDaily">🚀 开始今日学习</view>
       <view class="btn btn-ghost-light" bindtap="goMixed">🎲 随机挑战</view>

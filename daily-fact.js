@@ -53,7 +53,7 @@
     {
       category: "food",
       title: "巧克力能量",
-      fact: "一块巧克力比一张A4纸的能量还高！巧克力含有高糖分和脂肪，是人类最容易获得"快乐"的食物之一。",
+      fact: "一块巧克力比一张A4纸的能量还高！巧克力含有高糖分和脂肪，是人类最容易获得“快乐”的食物之一。",
       icon: "🍫",
       color: "#795548"
     },
@@ -97,7 +97,7 @@
     {
       category: "body",
       title: "大脑的耗能",
-      fact: "大脑只占体重的2%，却消耗了20%的能量！它每秒处理的信息量相当于400万台电脑，是人体最"贪吃"的器官。",
+      fact: "大脑只占体重的2%，却消耗了20%的能量！它每秒处理的信息量相当于400万台电脑，是人体最“贪吃”的器官。",
       icon: "🧠",
       color: "#CE93D8"
     },
@@ -119,7 +119,7 @@
     {
       category: "tech",
       title: "WiFi的秘密",
-      fact: "WiFi其实没有"Fi"！这个词是"Wireless Fidelity"（无线保真）的缩写，但后来被误传成了WiFi。它只是一个商标名称。",
+      fact: "WiFi其实没有“Fi”！这个词是“Wireless Fidelity”（无线保真）的缩写，但后来被误传成了WiFi。它只是一个商标名称。",
       icon: "📶",
       color: "#81C784"
     },
@@ -134,7 +134,7 @@
     {
       category: "environment",
       title: "树木的价值",
-      fact: "一棵成熟的树每年能吸收22公斤二氧化碳，释放足够两个人呼吸一年的氧气！种一棵树就是为地球加一台"空气净化器"。",
+      fact: "一棵成熟的树每年能吸收22公斤二氧化碳，释放足够两个人呼吸一年的氧气！种一棵树就是为地球加一台“空气净化器”。",
       icon: "🌳",
       color: "#66BB6A"
     },
@@ -247,7 +247,7 @@
     card.setAttribute("aria-label", "每日科普知识");
 
     const { fact, viewed } = getTodayFact();
-    const index = viewed.indexOf(fact.category + fact.title);
+    const index = Math.max(0, viewed.indexOf(fact.category + fact.title));
     card.innerHTML = renderFact(fact, index, viewed.length);
 
     // 插入到工作台之后
@@ -301,10 +301,22 @@
     });
   }
 
-  // 在页面加载后挂载
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", mount);
-  } else {
+  // 在页面加载后挂载；工作台若尚未就绪（比如脚本顺序变化），
+  // 路由切到仪表盘时再补挂一次
+  let mounted = false;
+  function tryMount() {
+    if (mounted) return;
+    const view = $("#view-dashboard");
+    if (!view || !$(".wl-workbench", view) || $(".wl-fact-card", view)) return;
+    mounted = true;
     mount();
   }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", tryMount);
+  } else {
+    tryMount();
+  }
+  window.addEventListener("hashchange", () => {
+    if ((location.hash || "") === "#/dashboard" || (location.hash || "") === "#/home") tryMount();
+  });
 })();

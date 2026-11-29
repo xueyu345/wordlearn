@@ -604,7 +604,7 @@ function backupPayload() {
   };
 }
 function restorePayload(payload) {
-  if (!payload || payload.version !== 2 || !payload.profiles) throw new Error('这不是学习通的备份文件');
+  if (!payload || payload.version !== 2 || !payload.profiles) throw new Error('这不是知小兜的备份文件');
   Object.keys(payload.profiles).forEach((key) => {
     const value = payload.profiles[key];
     if (!value) return;
