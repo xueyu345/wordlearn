@@ -1,0 +1,41 @@
+# 依赖
+node_modules/
+
+# 日志
+*.log
+npm-debug.log*
+
+# 系统
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 编辑器
+.vscode/
+.idea/
+
+# 临时文件
+*.tmp
+*.bak
+
+# 本地工作数据
+.workbuddy/
+
+# 打包产物
+*.zip
+
+# 微信开发者工具等本地生成，与项目无关
+wechatcode/
+.wbapp_*.genie
+
+# 临时预览/截图目录
+.shots/
+
+# 桌面版（Electron）产物：网页副本、图标、安装包
+desktop/app/
+desktop/build/
+desktop/dist/
+desktop/self-test.json
+
+# 安装包本身（desktop/dist/ 里有正式产物，根目录这一份是旧副本）
+*.exe
