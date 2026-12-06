@@ -56,6 +56,20 @@ ok(guards >= 6, "关键 RPC 均有已审核守卫（实测 " + guards + " 处）
 ok(/revoke all on function public\.approve_teacher\(uuid,text,text\) from public, anon, authenticated/.test(sql), "审核函数不对普通用户开放");
 ok(/revoke all on function public\.is_approved_teacher\(uuid\) from public, anon, authenticated/.test(sql), "判定函数不对普通用户开放");
 
+console.log("\n[2b] WorkBuddy 云适配版迁移（线上实际执行的版本）");
+const wbPath = path.join(root, "database", "migrations", "20261128_classrooms_homework.workbuddy.sql");
+ok(fs.existsSync(wbPath), "存在 WorkBuddy 云适配版迁移文件");
+if (fs.existsSync(wbPath)) {
+  const wb = read(wbPath);
+  ok(/user_id text primary key/.test(wb), "用户标识列改为 text（auth.uid() 返回 text）");
+  ok(!/user_id uuid|references auth\.users/.test(wb.split(/\r?\n/).filter((l) => !/^\s*--/.test(l)).join("\n")), "SQL 中已移除 auth.users 外键");
+  ok(/create or replace function public\.approve_teacher\(p_user_id text,/.test(wb), "审核函数参数同步改为 text");
+  ok(/grant execute on function public\.approve_teacher\(text,text,text\) to service_role/.test(wb), "管理员函数仅授权 service_role");
+  ok((wb.match(/is_approved_teacher\(auth\.uid\(\)\)/g) || []).length >= 6, "适配版保留全部 6 处 RPC 守卫");
+  ok((wb.match(/approved/g) || []).length >= 20, "适配版保留审核字段与升级兼容语句");
+  ok(wb.includes("老师资格暂停"), "适配版保留撤销后的学生侧隐藏称呼");
+}
+
 console.log("\n[3] 三端一致性与缓存登记");
 for (const [label, dir] of [["发布副本", pub], ["桌面副本", desk]]) {
   const other = path.join(dir, "classroom.js");

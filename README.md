@@ -182,7 +182,7 @@ units: [
 
 后端为 WorkBuddy 内置云服务（数据库 `study_progress` 表，含 `owner_id` 行级安全）；云服务不可用时顶栏显示「仅本机」，学习功能不受影响。微信 / WorkBuddy 登录的开关要在云服务管理页的 Provider 卡片里手动打开，并且只在发布后的正式域名上生效。
 
-学习小组和班级作业用的是**另外几张表**，见 `database/migrations/`：客户端一律不直接读写表，只调用 `SECURITY DEFINER` 的 RPC（用 `auth.uid()` 判断身份和角色），表本身开了 RLS 并收回了 `anon` / `authenticated` 的全部权限。启用这两个模块前，要先在云服务数据库 SQL 控制台跑对应的迁移文件。老师身份自 v1.8.2 起需管理员审核：重新执行 `20261128_classrooms_homework.sql` 后，已有老师会被重置为「未审核」，需管理员用 `approve_teacher()` 逐个重新审核。
+学习小组和班级作业用的是**另外几张表**，见 `database/migrations/`：客户端一律不直接读写表，只调用 `SECURITY DEFINER` 的 RPC（用 `auth.uid()` 判断身份和角色），表本身开了 RLS 并收回了 `anon` / `authenticated` 的全部权限。启用这两个模块前，要先在云服务数据库 SQL 控制台跑对应的迁移文件。老师身份自 v1.8.2 起需管理员审核：线上 WorkBuddy 云数据库已执行 `20261128_classrooms_homework.workbuddy.sql`（用户 ID 用 `text`、不引用 `auth.users`，与 Supabase 版仅类型不同，审核逻辑一致）；该库此前没有老师数据，属首次部署，无需重新审核。原 `20261128_classrooms_homework.sql` 保留供 Supabase/GoTrue 环境使用。管理员用 `approve_teacher(user_id, 称呼, 学校)` 审核、`revoke_teacher(user_id)` 撤销，两者仅 `service_role` 可执行。
 
 ## 声音开关
 
@@ -286,7 +286,7 @@ units: [
 | 班级与作业 | 侧栏「班级作业」/ `#/classroom` | 云端 RPC | 老师申请身份（管理员审核通过后）建班（6 位班级码）、发作业、看完成名单；学生用班级码加入、打卡 / 撤回 |
 | 班级试卷 | 侧栏「班级试卷」/ `#/classpapers` | 云端 RPC + 词库/数学题库 | 老师按年级/教材/单元/知识点组卷发布；学生在线作答复用错题试卷判分，成绩与每题对错回传 |
 
-这几个云端模块的建表和 RPC 分别在 `database/migrations/` 下（`20261121_study_groups.sql`、`20261128_classrooms_homework.sql`、`20261129_class_papers.sql`），**必须先跑迁移再启用 UI**。所有操作都校验 `auth.uid()` 与角色，客户端拿不到表级权限。
+这几个云端模块的建表和 RPC 分别在 `database/migrations/` 下（`20261121_study_groups.sql`、`20261128_classrooms_homework.sql` / `.workbuddy.sql`、`20261129_class_papers.sql`），**必须先跑迁移再启用 UI**；线上班级作业链路已执行 WorkBuddy 适配版。所有操作都校验 `auth.uid()` 与角色，客户端拿不到表级权限。
 
 > 语文、班级作业、班级试卷、学习小组、家长中心、宠物徽章、每日工作台、每日科普在**网页版与桌面版**都可用（`desktop/app/` 已与根目录同步）；微信小程序仍是独立的 16 个老页面，尚未跟进这些扩展模块。
 
@@ -315,7 +315,8 @@ sw.js                   # Service Worker（离线缓存；新增静态资源要�
 icons/                  # 应用图标
 database/migrations/
   20261121_study_groups.sql         # 学习小组建表 + RPC + RLS
-  20261128_classrooms_homework.sql # 老师 / 班级 / 作业建表 + RPC + RLS
+  20261128_classrooms_homework.sql            # Supabase/GoTrue 原版（main 分支）
+  20261128_classrooms_homework.workbuddy.sql # WorkBuddy 云适配版（线上已执行）
   20261129_class_papers.sql        # 班级试卷 / 交卷成绩建表 + RPC + RLS
 desktop/                # Electron 桌面版（app/ 内为网页副本，非源码）
 miniprogram/            # 微信小程序（另一套原生页面，非源码）
@@ -438,4 +439,4 @@ node tools/test-chinese.js  # 语文生词本 + 每日科普，34 项断言
 - 跨年级的旧链接（如一年级的 `#/unit/animals`）会被导回该科目的首页，不会静默显示错误内容
 - **扩展模块在网页版与桌面版完整可用**：`desktop/app/` 已与根目录同步；微信小程序仍是 16 个老页面，语文 / 班级作业 / 班级试卷 / 学习小组 / 家长中心 / 宠物徽章 / 每日工作台 / 每日科普尚未跟进
 - 语文专区的生字与句式是练习样例，不是教材全文转录
-- 学习小组、班级作业与班级试卷需要先在云端执行 `database/migrations/` 里的三份 SQL，否则页面会提示连不上；这三块也没有自动化测试
+- 学习小组与班级试卷仍需要先在云端执行 `database/migrations/` 里的 SQL，否则页面会提示连不上；班级作业的老师审核链路已于 v1.8.2 在线上部署（WorkBuddy 适配版迁移），并有 `tools/test-security.js` 静态覆盖

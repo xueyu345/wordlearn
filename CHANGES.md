@@ -12,7 +12,9 @@
 
 ### 发布
 - 网页发布副本与 `desktop/app/` 同步至本版；缓存号：源码 / 桌面 `v17`、发布副本 `v19`，`APP_VERSION` 统一 `1.8.2`
-- ⚠️ **云端 SQL 迁移需另行执行**：本版前端已就位，但数据库需管理员在云服务 SQL 控制台重新执行该迁移；执行后现有老师会变为「未审核」，需用 `approve_teacher()` 逐个重新审核（本次未执行）
+- ✅ **云端 SQL 迁移已执行**：线上 WorkBuddy 云数据库于 12/6 落地 `20261128_classrooms_homework.workbuddy.sql`（为适配 `auth.uid()` 返回 `text`、`auth.users.id` 为 `bigint` 而派生的版本：用户 ID 列改 `text`、移除 `auth.users` 外键，审核逻辑、6 处 RPC 守卫、RLS 与权限与原版一致）；6 张表全部开启 RLS、18 个 RPC 就位，管理员函数仅授权 `service_role`。该库此前无任何老师数据，属首次部署，**零业务数据变更、无需重新审核**
+- 新增 `database/migrations/20261128_classrooms_homework.workbuddy.sql`；原 Supabase/GoTrue 版文件保留供 `main` 分支对照
+- `tools/test-security.js` 增加适配版 7 项静态断言
 
 ### 测试
 - 新增 `tools/test-security.js`：静态校验审核 UI、RPC 守卫与迁移字段，防止安全修复被后续改动回退
