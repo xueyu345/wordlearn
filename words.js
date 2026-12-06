@@ -185,6 +185,9 @@ window.WORD_DATA = {
     // 人教 PEP · 三年级起点（words-pep.js）
     ...window.PEP_UNITS,
     // 外研版 · 三年级起点（words-fltrp.js）
-    ...window.FLTRP_UNITS
+    ...window.FLTRP_UNITS,
+    // 沪教牛津版 · 五年级上册（words-shjox.js / words-shjox-b.js）
+    ...window.SHJOX_UNITS,
+    ...window.SHJOX_UNITS_B
   ]
 };

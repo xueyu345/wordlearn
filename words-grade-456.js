@@ -198,5 +198,12 @@ window.GRADE_456_UNITS = [
       { w: "believe", ipa: "/bɪˈliːv/", zh: "相信", emoji: "🙌", en: "I believe I can do it.", cn: "我相信我能做到。" },
       { w: "together", ipa: "/təˈɡeðə(r)/", zh: "一起", emoji: "🤝", en: "Let's work together.", cn: "我们一起努力吧。" }
     ]
+  },
+  {
+    book: "general", grade: 6, id: "g6-advanced", name: "进阶词汇", en: "Advanced Words", emoji: "📚",
+    color: "#F45D9E", soft: "#FFEAF5", desc: "更高级的英语词汇",
+    words: [
+      { w: "abandon", ipa: "/əˈbændən/", zh: "放弃；抛弃", emoji: "🚫", en: "He had to abandon his car in the snow.", cn: "他不得不把车丢弃在雪地里。" }
+    ]
   }
 ];

@@ -94,8 +94,8 @@ const document = {
 /* ---------- mock 云服务 SDK ---------- */
 const cloudCalls = [];
 const cloudDb = new Map();        // "email|profile_key|scope" -> payload
+const mockUsers = new Map();      // "email|who" / "phone|who" -> password（已注册账号）
 let currentSession = null;
-let nextOtpResult = { verificationId: "v-1", isExistingUser: false };
 let oauthFails = false;           // 模拟管理页没打开微信登录开关
 let currentOAuthCallback = true;  // 模拟 URL 上的 code 是否有效
 
@@ -121,21 +121,32 @@ const mockAuth = {
   async sendOtp(payload) {
     // 真实 SDK 里 email / phone 只传一个，这里也按这个约定校验
     if (payload.email && payload.phone) throw new Error("sendOtp 不能同时传 email 和 phone");
-    cloudCalls.push("sendOtp:" + (payload.email || payload.phone));
-    return { data: nextOtpResult, error: null };
+    const who = payload.email || payload.phone;
+    const kind = payload.phone ? "phone" : "email";
+    cloudCalls.push("sendOtp:" + who);
+    return {
+      data: {
+        verificationId: "v-" + who,
+        isExistingUser: mockUsers.has(kind + "|" + who)
+      },
+      error: null
+    };
   },
   async verifyOtp(payload) {
     const who = payload.email || payload.phone;
+    const kind = payload.phone ? "phone" : "email";
     cloudCalls.push("verifyOtp:" + who + ":" + (payload.password ? "withPass" : "noPass"));
     if (!payload.password) return { data: null, error: { message: "注册必须带密码" } };
     if (payload.token !== "123456") return { data: null, error: { message: "验证码不对或已过期" } };
+    if (!payload.isExistingUser) mockUsers.set(kind + "|" + who, payload.password);
     currentSession = { user: payload.phone ? { id: "u-" + who, phone: who } : { id: "u-" + who, email: who } };
     return { data: currentSession, error: null };
   },
   async signInWithPassword({ email, phone, password }) {
     const who = email || phone;
+    const kind = phone ? "phone" : "email";
     cloudCalls.push("signInWithPassword:" + who);
-    if (password !== "correct-horse") {
+    if (mockUsers.get(kind + "|" + who) !== password) {
       return { data: null, error: { message: "Invalid login credentials" } };
     }
     currentSession = { user: phone ? { id: "u-" + who, phone: who } : { id: "u-" + who, email: who } };
@@ -175,9 +186,11 @@ const mockDatabase = {
   from() {
     let rows = null;
     // 模拟 supabase 风格的 thenable builder：await 之后拿到的是 { data, error }
+    const ownerOf = () => currentSession && currentSession.user
+      && (currentSession.user.email || currentSession.user.phone);
     const builder = {
       select() {
-        const email = currentSession && currentSession.user.email;
+        const email = ownerOf();
         const out = [];
         for (const [k, v] of cloudDb.entries()) {
           const [owner, profileKey] = JSON.parse(k);
@@ -189,7 +202,7 @@ const mockDatabase = {
         return builder;
       },
       upsert(row) {
-        const email = currentSession && currentSession.user.email;
+        const email = ownerOf();
         cloudCalls.push("upsert:" + email + ":" + row.profile_key + ":" + row.scope);
         if (!email) { rows = { data: null, error: { message: "not signed in" } }; return builder; }
         cloudDb.set(dbKey(email, row.profile_key), JSON.parse(JSON.stringify(row.payload)));
@@ -315,34 +328,37 @@ async function settle(n = 6) { for (let i = 0; i < n; i += 1) await tick(); }
   check("缺域名被拒", api.validEmail("kid@example") === false);
   check("去空格转小写", api.emailOf("  Kid@Example.COM ") === "kid@example.com", api.emailOf("  Kid@Example.COM "));
 
-  section("[3] 注册：必须先验证邮箱");
+  section("[3] 统一表单：账号自动识别 + 校验");
   api.openAccountPanel(true);
   check("面板已打开", api.getAuth().panelOpen === true);
-  api.switchAuthMode("signup");
-  check("切到注册模式", api.getAuth().mode === "signup");
-  check("注册时显示验证码行", $("authCodeRow").hidden === false);
+  check("默认不显示验证码行", $("authCodeRow").hidden === true);
 
-  $("authEmail").value = "bad-email";
+  $("authId").value = "bad-email";
   $("authPassword").value = "correct-horse";
   const callsBefore = cloudCalls.length;
   $("authSubmit").dispatch("click");
   await settle();
-  check("非法邮箱不发起请求", cloudCalls.length === callsBefore, cloudCalls.slice(callsBefore).join(","));
-  check("提示邮箱格式错误", $("authEmailError").textContent.includes("正确的邮箱"));
+  check("非法账号不发起请求", cloudCalls.length === callsBefore, cloudCalls.slice(callsBefore).join(","));
+  check("提示账号格式错误", /手机号|邮箱/.test($("authIdError").textContent), $("authIdError").textContent);
 
-  $("authEmail").value = "kid@example.com";
+  $("authId").value = "kid@example.com";
+  check("含 @ 自动识别为邮箱", api.currentIdentifier().kind === "email", api.currentIdentifier().kind);
+  $("authId").value = "138-0013 8000";
+  const phoneId = api.currentIdentifier();
+  check("无 @ 自动识别为手机号并洗净", phoneId.kind === "phone" && phoneId.value === "13800138000",
+    JSON.stringify(phoneId));
+
+  section("[4] 新用户：密码登录失败 → 验证码完成注册");
+  $("authId").value = "kid@example.com";
   $("authPassword").value = "correct-horse";
   const callsBefore2 = cloudCalls.length;
   $("authSubmit").dispatch("click");
   await settle();
-  check("没取验证码就不提交注册", cloudCalls.length === callsBefore2, cloudCalls.slice(callsBefore2).join(","));
-  check("提示先获取验证码", $("authMessage").textContent.includes("获取验证码"), $("authMessage").textContent);
-
-  section("[4] 获取验证码 → 带密码完成注册");
-  $("authSendCode").dispatch("click");
-  await settle();
-  check("调用了 sendOtp", cloudCalls.some((c) => c === "sendOtp:kid@example.com"));
-  check("保存了 challenge", api.getAuth().hasPendingOtp === true);
+  check("先尝试密码登录", cloudCalls.slice(callsBefore2).some((c) => c === "signInWithPassword:kid@example.com"),
+    cloudCalls.slice(callsBefore2).join(","));
+  check("未注册时展开验证码行", api.getAuth().otpOpen === true && $("authCodeRow").hidden === false);
+  check("提示可走验证码注册", (api.getAuth().message || {}).text && api.getAuth().message.text.includes("验证码"),
+    JSON.stringify(api.getAuth().message));
 
   // 先放一份本机数据，验证注册后会被上传
   windowObj.location.hash = "#/math/add";
@@ -354,12 +370,25 @@ async function settle(n = 6) { for (let i = 0; i < n; i += 1) await tick(); }
   await settle();
   check("本机已有一道错题", api.getMathState().items.length === 1, String(api.getMathState().items.length));
 
-  $("authCode").value = "123456";
+  $("authSendCode").dispatch("click");
+  await settle();
+  check("调用了 sendOtp", cloudCalls.some((c) => c === "sendOtp:kid@example.com"));
+  check("保存了 challenge", api.getAuth().hasPendingOtp === true);
+  check("新用户 isExistingUser=false", api.getAuth().pendingOtp && api.getAuth().pendingOtp.isExistingUser === false);
+
+  $("authCode").value = "000000";
   $("authSubmit").dispatch("click");
   await settle(10);
+  check("验证码错误不登录", api.getAuth().user === null);
+  check("提示验证码不对", /验证码/.test($("authMessage").textContent), $("authMessage").textContent);
+
+  $("authCode").value = "123456";
+  $("authSubmit").dispatch("click");
+  await settle(15);
   check("调用了 verifyOtp 并带密码", cloudCalls.some((c) => c.startsWith("verifyOtp:kid@example.com:withPass")));
   check("已登录", api.getAuth().user && api.getAuth().user.email === "kid@example.com");
   check("注册后关闭面板", api.getAuth().panelOpen === false);
+  check("验证码行收起", api.getAuth().otpOpen === false);
   check("已写入一条云端记录", [...cloudDb.keys()].some((k) => JSON.parse(k)[0] === "kid@example.com"), [...cloudDb.keys()].join(","));
   check("云端记录带 owner 前缀（数据归属清晰）", [...cloudDb.keys()].every((k) => JSON.parse(k)[0] === "kid@example.com"));
 
@@ -401,13 +430,13 @@ async function settle(n = 6) { for (let i = 0; i < n; i += 1) await tick(); }
   check("退出后提示已保存", ($("authMessage").textContent || "").includes("退出"), $("authMessage").textContent);
 
   section("[7] 密码登录成功 / 失败");
-  api.switchAuthMode("login");
-  $("authEmail").value = "kid@example.com";
+  $("authId").value = "kid@example.com";
   $("authPassword").value = "wrong-password";
   $("authSubmit").dispatch("click");
   await settle(10);
   check("错误密码不产生登录态", api.getAuth().user === null);
-  check("提示邮箱或密码不对", $("authMessage").textContent.includes("邮箱或密码"), $("authMessage").textContent);
+  check("提示密码不对或可走验证码", /密码|验证码/.test($("authMessage").textContent), $("authMessage").textContent);
+  check("失败后验证码行展开", api.getAuth().otpOpen === true);
 
   $("authPassword").value = "correct-horse";
   $("authSubmit").dispatch("click");
@@ -449,41 +478,38 @@ async function settle(n = 6) { for (let i = 0; i < n; i += 1) await tick(); }
   check("数学覆盖 3 种教材", new Set(mathPairs.map((p) => p.book)).size === 3, String(new Set(mathPairs.map((p) => p.book)).size));
   check("档案 key 唯一", new Set(pairs.map((p) => p.key)).size === pairs.length);
 
-  section("[11] 手机号渠道：校验与切换");
+  section("[11] 手机号：自动识别与校验");
   check("合法手机号通过", api.validPhone("13800138000") === true);
   check("少于 11 位被拒", api.validPhone("1380013800") === false);
   check("不是 1 开头被拒", api.validPhone("23800138000") === false);
   check("带空格横线能洗净", api.phoneOf(" 138-0013 8000 ") === "13800138000", api.phoneOf(" 138-0013 8000 "));
 
   api.openAccountPanel(true);
-  check("未登录时渠道面板才生效（此处仍登录，先退出）", api.getAuth().user !== null);
+  check("此处仍登录，先退出", api.getAuth().user !== null);
   $("accountSignOut").dispatch("click");
   await settle(15);
   check("退出后回到未登录", api.getAuth().user === null);
-  check("退出时渠道复位成邮箱", api.getAuth().channel === "email", api.getAuth().channel);
+  check("退出时验证码行复位收起", api.getAuth().otpOpen === false, String(api.getAuth().otpOpen));
 
   api.openAccountPanel(true);
-  api.switchChannel("phone");
-  check("切到手机渠道", api.getAuth().channel === "phone");
-  check("手机输入区显示", $("channelPhonePane").hidden === false && $("channelEmailPane").hidden === true);
-  check("验证码文案改成短信", $("authCodeLabel").textContent === "短信验证码", $("authCodeLabel").textContent);
-  check("切换后清掉邮箱渠道的验证码 challenge", api.getAuth().hasPendingOtp === false);
+  api.openSignup();
+  check("注册入口展开验证码行", api.getAuth().otpOpen === true && $("authCodeRow").hidden === false);
+  $("authId").value = "13800138000";
+  $("authId").dispatch("input");
+  check("填手机号自动识别", api.currentIdentifier().kind === "phone", api.currentIdentifier().kind);
+  check("验证码文案是短信", $("authCodeLabel").textContent === "短信验证码", $("authCodeLabel").textContent);
 
-  api.switchAuthMode("login");
-  $("authPhone").value = "138";
+  $("authId").value = "138";
+  $("authPassword").value = "correct-horse";
   const phoneCalls = cloudCalls.length;
   $("authSubmit").dispatch("click");
   await settle();
   check("手机号格式不对不发请求", cloudCalls.length === phoneCalls, cloudCalls.slice(phoneCalls).join(","));
-  check("错误提示落在手机号那一栏", $("authPhoneError").textContent.includes("11 位"), $("authPhoneError").textContent);
+  check("错误提示落在账号栏", $("authIdError").textContent.includes("11 位"), $("authIdError").textContent);
   check("登录态没被污染", api.getAuth().user === null);
 
   section("[12] 手机号注册：短信验证码 + 密码");
-  api.switchAuthMode("signup");
-  check("注册时出现验证码行", $("authCodeRow").hidden === false);
-  check("手机渠道不显示「忘记密码」", $("authForgotWrap").hidden === true);
-
-  $("authPhone").value = "13800138000";
+  $("authId").value = "13800138000";
   $("authPassword").value = "correct-horse";
   $("authSendCode").dispatch("click");
   await settle();
@@ -506,24 +532,23 @@ async function settle(n = 6) { for (let i = 0; i < n; i += 1) await tick(); }
   check("顶栏显示手机号后四位", $("accountName").textContent.slice(-4) === "8000", $("accountName").textContent);
   check("手机号已脱敏（不整段显示）", $("accountName").textContent.length < 11, $("accountName").textContent);
 
-  section("[13] 手机渠道切换 / 跨渠道不能串用验证码");
+  section("[13] 换账号后旧验证码 challenge 作废");
+  $("accountSignOut").dispatch("click");
+  await settle(15);
+  check("退出后回到未登录", api.getAuth().user === null);
+
   api.openAccountPanel(true);
-  api.switchAuthMode("signup");
-  check("还在手机渠道", api.getAuth().channel === "phone");
-  api.switchChannel("phone");
-  check("重复点同一渠道不变", api.getAuth().channel === "phone");
-  $("authPhone").value = "13900139000";
+  api.openSignup();
+  $("authId").value = "13900139000";
   $("authPassword").value = "correct-horse";
   $("authSendCode").dispatch("click");
   await settle();
   check("手机号拿到 challenge", (api.getAuth().pendingOtp || {}).phone === "13900139000");
-  // 拿到 challenge 后切回邮箱并填另一个邮箱：不应该复用手机号的 challenge
-  api.switchChannel("email");
-  check("切渠道清掉 challenge", api.getAuth().hasPendingOtp === false);
-  check("切渠道也清掉上一条提示", api.getAuth().message === null, JSON.stringify(api.getAuth().message));
-  // 注册流程下没有 challenge 就该被拦住；切到登录则会走密码校验，所以这里保持在注册模式
-  check("仍处于注册模式", api.getAuth().mode === "signup", api.getAuth().mode);
-  $("authEmail").value = "someone@example.com";
+
+  // 把账号改成另一个邮箱：input 事件应当作废手机号的 challenge
+  $("authId").value = "someone@example.com";
+  $("authId").dispatch("input");
+  check("换账号清掉 challenge", api.getAuth().hasPendingOtp === false);
   $("authPassword").value = "correct-horse";
   $("authCode").value = "123456";
   const beforeCross = cloudCalls.length;
@@ -531,12 +556,9 @@ async function settle(n = 6) { for (let i = 0; i < n; i += 1) await tick(); }
   await settle(10);
   check("不会拿手机号的 challenge 去验邮箱", !cloudCalls.slice(beforeCross).some((c) => c.startsWith("verifyOtp")),
     cloudCalls.slice(beforeCross).join(","));
-  check("提示先获取验证码", (api.getAuth().message || {}).text && api.getAuth().message.text.includes("获取验证码"),
-    JSON.stringify(api.getAuth().message));
+  check("仍是未登录", api.getAuth().user === null);
 
   section("[14] 第三方登录：跳转地址与错误提示");
-  api.switchAuthMode("login");
-  check("切回登录清掉上一条提示", api.getAuth().message === null, JSON.stringify(api.getAuth().message));
   check("微信按钮存在", Boolean($("authWechat")));
   check("WorkBuddy 按钮存在", Boolean($("authWorkbuddy")));
 

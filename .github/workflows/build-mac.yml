@@ -1,0 +1,92 @@
+name: Build macOS App
+
+# 在 GitHub 的 macOS 机器上出包（Windows / Linux 无法构建 macOS 应用）。
+# 用法一：Actions 页面 → Build macOS App → Run workflow
+# 用法二：推一个 v* 开头的 tag，自动构建并发布 Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: '发布到 GitHub Release'
+        type: boolean
+        default: true
+      release_tag:
+        description: 'Release 标签名（手动触发时生效）'
+        default: 'mac-v1.7.0'
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-mac:
+    runs-on: macos-latest
+    timeout-minutes: 40
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        working-directory: desktop
+        run: npm install --no-audit --no-fund
+
+      - name: Build universal macOS app
+        working-directory: desktop
+        env:
+          # 没有 Apple Developer 证书：禁用自动查找，走 ad-hoc 签名，避免 CI 卡在签名
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npm run dist:mac
+
+      - name: Show artifacts
+        run: ls -lh desktop/dist/*.dmg desktop/dist/*.zip
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: zhixiaodou-macOS-universal
+          path: |
+            desktop/dist/*.dmg
+            desktop/dist/*.zip
+          if-no-files-found: error
+
+      - name: Publish to GitHub Release
+        if: ${{ inputs.publish == true || startsWith(github.ref, 'refs/tags/') }}
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || inputs.release_tag }}
+          name: 知小兜 macOS ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || inputs.release_tag }}
+          body: |
+            ## 知小兜 · macOS 桌面版
+
+            **Intel + Apple Silicon 通用包（universal）**，双击 dmg 拖进「应用程序」即可；
+            也可用 zip 解压后拖进去。
+
+            ### 首次打开提示「身份不明的开发者」
+            本包为 ad-hoc 签名、未公证（无 Apple Developer ID 证书）。在「应用程序」里
+            **右键 → 打开 → 仍要打开** 即可，或执行：
+
+            ```bash
+            xattr -dr com.apple.quarantine "/Applications/知小兜.app"
+            ```
+
+            ### 功能
+            - 离线模式：英语四种玩法、数学错题本、解题挑战、学习仪表盘，断网可用
+            - 在线模式：追加云同步 + AI 讲题老师
+            - 菜单「模式」中随时切换；关闭窗口会缩到顶部菜单栏，Cmd+Q 才是退出
+
+            详细使用说明见仓库 `desktop/README.md`。
+          files: |
+            desktop/dist/*.dmg
+            desktop/dist/*.zip
+          draft: false
+          prerelease: false

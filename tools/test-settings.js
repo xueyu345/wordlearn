@@ -306,7 +306,7 @@ async function settle(n = 6) { for (let i = 0; i < n; i += 1) await tick(); }
   await api.importBackupFile({ text: async () => JSON.stringify({ app: "other", profiles: {} }) });
   await settle(4);
   check("别的应用的文件被拒", api.localDataStats().math === before, String(api.localDataStats().math));
-  check("提示不是学习通备份", $("setDataNote").textContent.includes("不是学习通"), $("setDataNote").textContent);
+  check("提示不是知小兜备份", $("setDataNote").textContent.includes("不是知小兜"), $("setDataNote").textContent);
 
   await api.importBackupFile({ text: async () => JSON.stringify({ app: "studyhub", profiles: {} }) });
   await settle(4);

@@ -420,6 +420,52 @@ async function settle(n = 6) { for (let i = 0; i < n; i += 1) await tick(); }
   api.buildPaper();
   check("没有可出的题就不生成卷子", api.getPaper() === null);
 
+  section("[11.5] 班级试卷（老师发的卷）");
+  let captured = null;
+  windowObj.WordlearnClassPapers = {
+    submitResult: (assignment, items) => { captured = { assignment, items }; }
+  };
+  windowObj.WordlearnStudyGroups.startAssignedPaper({
+    paperId: "paper-1",
+    classroomId: "class-1",
+    classroomName: "三年级二班",
+    title: "Unit 3 试卷",
+    dueOn: null,
+    sections: [{
+      title: "一、英语单词",
+      note: "",
+      items: [
+        { kind: "en", mode: "zh2en", refId: "", stem: "苹果", tag: "中译英", tip: "", images: [], answer: "apple", gradable: true, userAnswer: "", ok: null },
+        { kind: "math", mode: "", refId: "", stem: "1 + 1 = ?", tag: "计算题", tip: "", images: [], answer: "2", accept: ["2", "二"], gradable: true, userAnswer: "", ok: null }
+      ]
+    }],
+    total: 2
+  });
+  api.route(); // 模拟 hash 变化触发的路由
+  paper = api.getPaper();
+  check("班级试卷已载入", Boolean(paper) && paper.title === "Unit 3 试卷", paper && paper.title);
+  check("带上了 assignment 信息", paper && paper.assignment && paper.assignment.paperId === "paper-1");
+  check("共 2 题", paper && paper.total === 2, String(paper && paper.total));
+  check("试卷页直接显示卷面", $("paperSheet").hidden === false);
+  check("元信息带班级名", $("paperMeta").textContent.includes("三年级二班"), $("paperMeta").textContent);
+
+  api.paperSetAnswer(1, "apple");
+  api.paperSetAnswer(2, "二"); // 数学 accept 里有「二」，应判对
+  api.submitPaper();
+  paper = api.getPaper();
+  check("判分完成", paper && paper.graded === true);
+  check("英语答对", paper.sections[0].items[0].ok === true);
+  check("数学 accept 多答案判对", paper.sections[0].items[1].ok === true,
+    JSON.stringify(paper.sections[0].items[1]));
+  check("成绩回调被调用", Boolean(captured));
+  check("回调带 paperId", captured && captured.assignment.paperId === "paper-1");
+  check("回调明细与题数一致", captured && captured.items.length === 2);
+  check("明细对错标记正确", captured && captured.items[0].ok === true && captured.items[1].ok === true);
+
+  api.submitPaper(); // 已判分再点一次 = resetPaper
+  check("交完卷回到班级试卷页", windowObj.location.hash === "#/classpapers", windowObj.location.hash);
+  check("班级试卷已清空", api.getPaper() === null);
+
   section("[12] 运行时无异常");
   check("没有未捕获错误", errors.length === 0, errors.slice(0, 3).join(" | "));
 

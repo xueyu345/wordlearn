@@ -234,8 +234,8 @@ try {
 setImmediate(() => {
   const title = document.title;
   console.log("  页面标题：" + (title || "(空)"));
-  if (!title.includes("学习通")) {
-    console.log("✗ 标题未更新为学习通，boot/route 可能没跑完");
+  if (!title.includes("知小兜")) {
+    console.log("✗ 标题未更新为知小兜，boot/route 可能没跑完");
     process.exitCode = 1;
   } else {
     console.log("✓ boot 流程正常，标题已更新");

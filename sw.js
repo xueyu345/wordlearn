@@ -1,4 +1,4 @@
-/* 学习通 Service Worker
+/* 知小兜 Service Worker
  * 策略：
  *   - 页面导航：网络优先，失败时回退到缓存的 index.html
  *   - words.json：网络优先（保证词库更新能及时生效），失败用缓存
@@ -8,15 +8,28 @@
 "use strict";
 
 // 离线缓存号：每次发版（index.html 的 APP_VERSION）都要手动加一，
-// 否则老缓存不会失效，用户拿不到新页面。
-const VERSION = "v13";
+// 新增需要预缓存的静态资源时同样要加一，否则老缓存不会失效，用户拿不到新页面。
+const VERSION = "v18";
 const SHELL_CACHE = "wordhero-shell-" + VERSION;
 const WORD_CACHE = "wordhero-words-" + VERSION;
 
+// index.html 里所有本地 <script src> 都要登记在这里，
+// 否则 PWA 首次安装后断网打开会缺模块。
 const SHELL_ASSETS = [
   "./",
   "./index.html",
   "./math-problems.js",
+  "./books-cn.js",
+  "./words-tzcn-a.js",
+  "./words-tzcn-b.js",
+  "./chinese-zone.js",
+  "./daily-workbench.js",
+  "./daily-fact.js",
+  "./pet-badges.js",
+  "./parent-center.js",
+  "./study-groups.js",
+  "./classroom.js",
+  "./class-papers.js",
   "./manifest.json",
   "./icons/icon.svg",
   "./icons/icon-192.png",

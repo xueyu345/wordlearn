@@ -352,7 +352,7 @@ setTimeout(() => {
 
   console.log("\n[17] 教材版本目录");
   const enBooks = api.getEnBooks();
-  check("英语有三个版本", enBooks.length === 3, JSON.stringify(enBooks.map((b) => b.id)));
+  check("英语有四个版本", enBooks.length === 4, JSON.stringify(enBooks.map((b) => b.id)));
   check("通用版覆盖 1-6 年级",
     ["general"].every((id) => enBooks.find((b) => b.id === id).editions.length === 6));
   check("人教 PEP 从三年级起",
@@ -360,6 +360,9 @@ setTimeout(() => {
     JSON.stringify(enBooks.find((b) => b.id === "pep").editions));
   check("外研版从三年级起",
     JSON.stringify(enBooks.find((b) => b.id === "fltrp").editions) === "[3,4,5,6]");
+  check("沪教牛津覆盖五年级",
+    JSON.stringify(enBooks.find((b) => b.id === "shjox").editions) === "[5]",
+    JSON.stringify(enBooks.find((b) => b.id === "shjox").editions));
   const mathBooks = api.getMathBooks();
   check("数学有三个版本", mathBooks.length === 3, JSON.stringify(mathBooks.map((b) => b.id)));
 
@@ -414,6 +417,21 @@ setTimeout(() => {
   check("外研四年级 6 个模块", fltrpWords.units.length === 6, "实际 " + fltrpWords.units.length);
   check("模块标题用 Module 名",
     fltrpWords.units.some((u) => u.en.indexOf("Module ") === 0));
+  api.switchEnBook("general");
+
+  console.log("\n[22b] 沪教牛津版 · 五年级上册");
+  api.switchGrade(5);
+  check("五年级可选沪教牛津", api.getEnBooks().some((b) => b.id === "shjox" && b.editions.includes(5)));
+  check("切到沪教牛津成功", api.switchEnBook("shjox") === true);
+  check("当前教材已是沪教牛津", api.getEnBook() === "shjox", api.getEnBook());
+  const shjoxWords = api.getWordState();
+  check("沪教牛津五年级 124 词", shjoxWords.total === 124, "实际 " + shjoxWords.total);
+  check("沪教牛津 8 个单元", shjoxWords.units.length === 8, "实际 " + shjoxWords.units.length);
+  check("单元都属于沪教牛津", shjoxWords.units.every((u) => u.book === "shjox"));
+  check("单元标题用课本 Unit 名",
+    shjoxWords.units.some((u) => u.en.indexOf("Unit 1 What do you do at the weekend?") === 0),
+    shjoxWords.units.map((u) => u.en).join(" / "));
+  check("教材选择已持久化", storage.get("studyHubEnBook.v1") === "shjox", storage.get("studyHubEnBook.v1"));
   api.switchEnBook("general");
 
   console.log("\n[23] 数学教材版本的知识点");

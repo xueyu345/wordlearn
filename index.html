@@ -3,14 +3,14 @@
 <meta charset="UTF-8" data-page-node-id="KbLwznVdxCeK8U1xUvXwpa">
 <meta name="viewport" content="width=device-width, initial-scale=1.0" data-page-node-id="yqfGlyoHn17GzT8OiVSj7v">
 <meta name="theme-color" content="#FFF7EC" data-page-node-id="n6dupYV33EkHCf3lphvfuw">
-<meta name="description" content="学习通 —— 小学生的英语单词与数学错题学习空间。英语可选全国通用版 / 人教 PEP / 外研版，数学可选通用版 / 北师大版 / 人教版，一到六年级 650 个单词，记录按年级 + 教材独立保存。" data-page-node-id="B1HA0FBc1eZy9M5F8XthNW">
-<title data-page-node-id="NVXi0sYPHaOIc8cMf9BUXO">学习通 · 小学生英语单词与数学错题本</title>
+<meta name="description" content="知小兜 —— 小学生的英语单词、语文生字与数学错题学习空间。英语可选全国通用版 / 人教 PEP / 外研版 / 沪教牛津版，数学可选通用版 / 北师大版 / 人教版，一到六年级 774 个单词，记录按年级 + 教材独立保存。" data-page-node-id="B1HA0FBc1eZy9M5F8XthNW">
+<title data-page-node-id="NVXi0sYPHaOIc8cMf9BUXO">知小兜 · 小学生英语单词、语文生字与数学错题本</title>
 <link rel="manifest" href="manifest.json" data-page-node-id="JzVkSKVz6ZFTHzshvzb1hx">
 <link rel="icon" type="image/svg+xml" href="icons/icon.svg" data-page-node-id="T7t0KZSDy0HtsL3YdRONhr">
 <link rel="apple-touch-icon" href="icons/icon-192.png" data-page-node-id="kTSqZjLa7y0gmsJgwP64hy">
 <meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="h7TfuAwJrDqOOSPezsytY5">
 <meta name="apple-mobile-web-app-status-bar-style" content="default" data-page-node-id="Uy73b2ryW6OCfiFiZrHkGG">
-<meta name="apple-mobile-web-app-title" content="学习通" data-page-node-id="Mn6qofNyPppWUrE3emdmti">
+<meta name="apple-mobile-web-app-title" content="知小兜" data-page-node-id="Mn6qofNyPppWUrE3emdmti">
 <style data-page-node-id="QaGeR9P3Bp05sqcde19xeu">
   :root {
     --bg: #FFF7EC;
@@ -2315,7 +2315,7 @@
   .review-analysis li { font-size: 13.5px; line-height: 1.9; }
 
 
-  /* ---------- 人教版语文专区：沿用学习通暖色卡片风格 ---------- */
+  /* ---------- 人教版语文专区：沿用知小兜暖色卡片风格 ---------- */
   .chinese-stamp { padding: 8px 13px; border-radius: 99px; background: #FFF0D8; color: #A66B2D; font-size: 11px; font-weight: 800; white-space: nowrap; }
   .chinese-intro { display: flex; align-items: center; gap: 15px; margin: 12px 0 16px; padding: 20px; border: 1px solid #F3E4D0; border-radius: 22px; background: linear-gradient(120deg,#FFF2D9,#FFFDF8 65%,#F2EEFF); box-shadow: var(--shadow-sm); }
   .chinese-intro-icon { width: 54px; height: 54px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 17px; background: #fff; font-size: 27px; box-shadow: 0 5px 0 #F1DDBF; }
@@ -2338,9 +2338,75 @@
   .cn-char-meta { margin-top: 7px; color: var(--muted); font-size: 10.5px; }
   .cn-char-words { margin-top: 8px; color: var(--ink); font-size: 12px; font-weight: 800; }
   .cn-char-example { margin-top: 5px; color: #8B7F9B; font-size: 10.5px; line-height: 1.5; }
-  .cn-char-actions { display: flex; justify-content: center; gap: 7px; margin-top: 10px; }
+  .cn-char-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
   .cn-mini-btn { min-height: 29px; padding: 0 9px; border-radius: 9px; background: #F5F1FF; color: #6A568B; font-size: 10.5px; font-weight: 800; }
   .cn-mini-btn.done { background: #E6F8EE; color: #258A59; }
+  .cn-mini-btn.on { background: #E4EDFF; color: #3D5BD9; }
+  .cn-vocab-add { display: grid; grid-template-columns: 1.1fr 1fr 2fr auto; gap: 8px; margin-bottom: 6px; }
+  .cn-vocab-add input { min-height: 40px; padding: 0 12px; border: 1px solid var(--line); border-radius: 12px; background: #fff; font-size: 12px; color: var(--ink); }
+  .cn-vocab-add input:focus { outline: 2px solid rgba(112,87,245,.25); border-color: #C9BEFF; }
+  .cn-vocab-item { margin-top: 10px; padding: 13px 15px; border: 1px solid var(--line); border-radius: 16px; background: linear-gradient(150deg,#FFF,#FFFCF6); }
+  .cn-vocab-item.done { opacity: .55; }
+  .cn-vocab-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .cn-vocab-head b { font-size: 17px; color: #5D4AC8; }
+  .cn-vocab-head small { color: #D97735; font-weight: 700; font-size: 11px; }
+  .cn-vocab-example { margin: 6px 0 0; color: #8B7F9B; font-size: 11.5px; line-height: 1.6; }
+  .cn-vocab-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+  @media (max-width: 760px) { .cn-vocab-add { grid-template-columns: 1fr 1fr; } }
+  .chinese-mode-switch { display: flex; gap: 8px; padding: 5px; margin-bottom: 14px; border: 1px solid var(--line); border-radius: 17px; background: rgba(255,255,255,.72); }
+  .chinese-mode-btn { flex: 1; min-height: 40px; padding: 7px 10px; border-radius: 13px; color: var(--muted); font-size: 13px; font-weight: 800; }
+  .chinese-mode-btn.active { color: #fff; background: linear-gradient(135deg,var(--orange),#FF6F61); box-shadow: 0 4px 0 #D95732; }
+  .cn-quiz-meta { margin-top: 6px; color: var(--muted); font-size: 12px; font-weight: 800; }
+  .cn-quiz-question { margin: 18px 0 12px; padding: 16px; border-radius: 16px; background: #F7F4FF; text-align: center; }
+  .cn-quiz-question b { display: block; font-size: 34px; line-height: 1.2; color: #5D4AC8; }
+  .cn-quiz-options { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+  .cn-quiz-option { min-height: 52px; padding: 10px; border: 1.5px solid var(--line); border-radius: 14px; background: #fff; font-size: 17px; font-weight: 900; color: #4A3A63; transition: transform .16s ease, border-color .16s ease, background .16s ease; }
+  .cn-quiz-option:hover:not(:disabled) { border-color: #C9BEFF; transform: translateY(-2px); }
+  .cn-quiz-option:disabled { cursor: default; }
+  .cn-quiz-option.right { border-color: var(--green); background: #EAFBF3; color: #1E7A4D; }
+  .cn-quiz-option.wrong { border-color: var(--red); background: #FFF0F1; color: #B33A45; }
+  .cn-quiz-option.dim { opacity: .55; }
+  .cn-quiz-feedback { min-height: 20px; margin-top: 12px; font-size: 12.5px; font-weight: 800; color: #6A568B; line-height: 1.6; }
+  .cn-quiz-feedback.good { color: var(--green); }
+  .cn-quiz-feedback.bad { color: var(--red); }
+  .cn-unit-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 13px; }
+  .cn-unit-chip { min-height: 34px; padding: 0 14px; border-radius: 99px; border: 1px solid var(--line); background: #fff; color: #6A568B; font-size: 11.5px; font-weight: 800; }
+  .cn-unit-chip.on { background: #5D4AC8; border-color: #5D4AC8; color: #fff; box-shadow: 0 4px 12px rgba(93,74,200,.25); }
+  .cn-char-card { cursor: pointer; }
+  /* ---------- 生字详情页 ---------- */
+  .cn-charpage { max-width: 780px; margin: 0 auto; padding: 22px; border: 1px solid var(--line); border-radius: 24px; background: #FFFDF8; box-shadow: var(--shadow-sm); }
+  .cn-modal-grid { display: grid; grid-template-columns: 220px 1fr; gap: 18px; align-items: start; }
+  .cn-tianzige { position: relative; aspect-ratio: 1; border: 2.5px solid #D8CFFA; border-radius: 14px; background: linear-gradient(160deg,#FBFAFF,#F4F0FF); display: grid; place-items: center; }
+  .cn-tianzige::before, .cn-tianzige::after { content: ""; position: absolute; background: rgba(112,87,245,.16); }
+  .cn-tianzige::before { left: 50%; top: 6%; bottom: 6%; width: 1.5px; transform: translateX(-50%); }
+  .cn-tianzige::after { top: 50%; left: 6%; right: 6%; height: 1.5px; transform: translateY(-50%); }
+  .cn-tz-char { font-size: clamp(72px, 20vw, 110px); font-weight: 900; color: #4A3A63; line-height: 1; }
+  .cn-tz-pinyin { margin-top: 8px; color: #D97735; font-size: 20px; font-weight: 800; letter-spacing: .06em; }
+  .cn-charpage .cn-tz-char { font-size: clamp(56px, 12vw, 84px); }
+  .cn-modal-info p { margin: 8px 0; font-size: 13px; color: #6E617C; line-height: 1.7; }
+  .cn-modal-info b { color: #4A3A63; }
+  .cn-modal-info .cn-modal-example { color: #8B7F9B; font-size: 12px; }
+  .cn-stroke-box { margin-top: 16px; border: 1px solid var(--line); border-radius: 18px; background: #fff; padding: 14px; display: grid; grid-template-columns: 1fr 150px; gap: 14px; align-items: center; }
+  .cn-stroke-svg { width: 100%; aspect-ratio: 1; max-height: 300px; }
+  .cn-stroke-svg path { fill: #D9D0F2; transition: fill .18s ease; }
+  .cn-stroke-svg path.cn-stroke-done { fill: #7057F5; }
+  .cn-stroke-svg path.cn-stroke-current { fill: #FFC93C; }
+  .cn-stroke-side { display: flex; flex-direction: column; gap: 8px; }
+  .cn-stroke-count { font-size: 15px; font-weight: 900; color: #4A3A63; }
+  .cn-stroke-hint { font-size: 11px; color: var(--muted); line-height: 1.6; }
+  .cn-stroke-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+  .cn-stroke-btn { min-height: 32px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--line); background: #F8F5FF; color: #6A568B; font-size: 11px; font-weight: 800; }
+  .cn-stroke-btn:hover { background: #EFE9FF; }
+  .cn-stroke-btn:disabled { opacity: .4; }
+  .cn-modal-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .cn-charpage .cn-mini-btn { min-height: 36px; padding: 0 14px; font-size: 12.5px; }
+  .cn-modal-fallback { margin-top: 10px; font-size: 11px; color: #B08968; }
+  @media (max-width: 640px) {
+    .cn-charpage { padding: 16px; border-radius: 20px; }
+    .cn-modal-grid { grid-template-columns: 1fr; }
+    .cn-tianzige { max-width: 220px; margin: 0 auto; width: 100%; }
+    .cn-stroke-box { grid-template-columns: 1fr; }
+  }
   .chinese-sentence-list { display: grid; grid-template-columns: repeat(auto-fit,minmax(240px,1fr)); gap: 12px; }
   .cn-sentence-card { padding: 17px; border: 1px solid var(--line); border-radius: 18px; background: #fff; box-shadow: var(--shadow-sm); }
   .cn-sentence-card p { font-size: 15px; line-height: 1.9; font-weight: 700; }
@@ -2373,6 +2439,8 @@
     .cn-char-main { font-size: 42px; }
     .chinese-toolbar { align-items: flex-start; flex-direction: column; }
     .chinese-search { width: 100%; max-width: none; }
+    .cn-quiz-options { grid-template-columns: 1fr; }
+    .cn-quiz-question b { font-size: 28px; }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -2870,6 +2938,11 @@
   .side-grade .grade-select { width: 100%; height: 42px; padding: 0 32px 0 14px; font-size: 14.5px; }
   .side-grade::after { right: 14px; }
   .side-note { margin: 9px 0 0 4px; font-size: 10.5px; line-height: 1.6; color: var(--muted); }
+  .side-group.side-term { margin-top: 10px; padding-top: 10px; }
+  .term-picker { display: flex; gap: 6px; padding: 4px; border: 1px solid var(--line); border-radius: 14px; background: rgba(255, 255, 255, .72); }
+  .term-btn { flex: 1; min-height: 34px; padding: 5px 4px; border-radius: 10px; color: var(--muted); font-size: 12px; font-weight: 800; white-space: nowrap; }
+  .term-btn.active { color: #fff; background: linear-gradient(135deg, #F0A35A, #E8734A); box-shadow: 0 3px 0 #C85F3C; }
+  .term-btn:not(.active):hover { background: #FFF3E7; color: #A66B42; }
   .side-foot { padding-top: 12px; border-top: 1px dashed rgba(176, 128, 92, .3); }
 
   /* ---------- 仪表盘快捷入口 ---------- */
@@ -3129,12 +3202,17 @@
   @media(prefers-reduced-motion:reduce){.wl-home-primary,.wl-home-secondary,.wl-home-shortcut{transition:none}}
 </style>
 <script src="math-problems.js" data-page-node-id="mpbank"></script>
+<script src="books-cn.js"></script>
+<script src="words-tzcn-a.js"></script>
+<script src="words-tzcn-b.js"></script>
 <script src="chinese-zone.js"></script>
 <script src="daily-workbench.js"></script>
+<script src="daily-fact.js"></script>
 <script src="pet-badges.js"></script>
 <script src="parent-center.js"></script>
 <script src="study-groups.js"></script>
 <script src="classroom.js"></script>
+<script src="class-papers.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js" crossorigin="anonymous" data-page-node-id="FhjwsCuxarLXIolYRDxHPT"></script>
 <style id="wordlearn-subject-pages-refresh">
   /* 学科页面统一视觉：统一卡片节奏，保留原有 DOM、路由与交互 */
@@ -3234,9 +3312,9 @@
   <!-- ================= 左侧导航 ================= -->
   <aside class="sidebar" id="sidebar" aria-label="主导航">
     <div class="side-head">
-      <a class="side-brand" href="#/home" aria-label="学习通首页">
+      <a class="side-brand" href="#/home" aria-label="知小兜首页">
         <span class="side-badge" aria-hidden="true">🦉</span>
-        <span class="side-brand-text"><strong>学习通</strong><small>STUDY HUB</small></span>
+        <span class="side-brand-text"><strong>知小兜</strong><small>ZHI XIAO DOU</small></span>
       </a>
       <button class="icon-btn side-close" id="sideClose" type="button" aria-label="收起菜单">✕</button>
     </div>
@@ -3271,6 +3349,11 @@
         <span class="side-label">班级作业</span>
         <span class="side-sub">老师发布 · 学生完成</span>
       </button>
+      <button class="side-item" type="button" data-nav="classpapers" aria-label="班级试卷" title="班级试卷">
+        <span class="side-ico" aria-hidden="true">📋</span>
+        <span class="side-label">班级试卷</span>
+        <span class="side-sub">老师发卷 · 在线判分</span>
+      </button>
     </nav>
 
     <div class="side-group">
@@ -3287,6 +3370,15 @@
         </select>
       </div>
       <p class="side-note" id="sideProfileNote">进度按年级独立保存</p>
+    </div>
+
+    <div class="side-group side-term">
+      <p class="side-group-title">语文册次</p>
+      <div class="term-picker" role="group" aria-label="语文上册 / 下册切换">
+        <button class="term-btn active" type="button" data-cn-term="上" aria-pressed="true">📗 上册</button>
+        <button class="term-btn" type="button" data-cn-term="下" aria-pressed="false">📘 下册</button>
+      </div>
+      <p class="side-note" id="sideTermNote">五年级上册 · 涂重点教材</p>
     </div>
 
     <div class="side-foot">
@@ -3307,11 +3399,11 @@
 <header class="topbar" data-page-node-id="gjGbBoqB9uj3zG72AInk3R">
   <div class="topbar-inner" data-page-node-id="4XZR24trzwmiozeNk61aJo">
     <button class="icon-btn nav-toggle" id="navToggle" type="button" aria-label="打开菜单" aria-controls="sidebar" aria-expanded="false">☰</button>
-    <a class="brand" href="#/home" aria-label="学习通首页" data-page-node-id="hSCqtTFJZgIDmFbrI1RS8h">
+    <a class="brand" href="#/home" aria-label="知小兜首页" data-page-node-id="hSCqtTFJZgIDmFbrI1RS8h">
       <span class="brand-badge" aria-hidden="true" data-page-node-id="yb60OcqhlSmIEH984UIvU0">🦉</span>
       <span class="brand-text" data-page-node-id="DrkK0GwoBAhcuyPWjUX68A">
         
-        <strong data-page-node-id="H8cF1rDEMktwLOzsPVo0iR">学习通</strong><small data-page-node-id="8vYHNtneQ0OPzBdTaghi5Y">STUDY HUB</small>
+        <strong data-page-node-id="H8cF1rDEMktwLOzsPVo0iR">知小兜</strong><small data-page-node-id="8vYHNtneQ0OPzBdTaghi5Y">ZHI XIAO DOU</small>
       </span>
     </a>
     <div class="top-stats" data-page-node-id="HSDu3ycjX1yz354ROODFdJ">
@@ -3339,22 +3431,14 @@
           <span class="sync-dot idle" id="syncDot" aria-hidden="true" title="本机保存" data-page-node-id="Nf2jQTreuemY3J0JPh6Ztq"></span>
         </button>
         <div class="account-panel" id="accountPanel" role="dialog" aria-modal="false" aria-labelledby="accountPanelTitle" hidden="" data-page-node-id="Uy8vrQThWCnCM8vAUo79YC">
-          <h3 id="accountPanelTitle" data-page-node-id="RolFnxRVxb7aUYNNJYE74x">登录学习通</h3>
+          <h3 id="accountPanelTitle" data-page-node-id="RolFnxRVxb7aUYNNJYE74x">登录知小兜</h3>
           <p class="panel-sub" id="accountPanelSub" data-page-node-id="8yGEAcG6kWNO7zkzrMq1b0">登录后，英语进度和数学错题会自动同步到云端，换设备也能接着学。</p>
           <div id="accountSignedOut" data-page-node-id="wpdGdk6tiaHbILTQSpYWT1">
-            <div class="auth-tabs" role="tablist" aria-label="登录或注册" data-page-node-id="eomnzqJccEp7Xf3PkPcIpQ">
-              <button class="auth-tab active" id="authTabLogin" type="button" role="tab" aria-selected="true" data-page-node-id="4Oxzq6YqMuo4sShJMbac8G">登录</button>
-              <button class="auth-tab" id="authTabSignup" type="button" role="tab" aria-selected="false" data-page-node-id="1GlnRkaHA7oAhXfyn2Uwms">注册</button>
-            </div>
-
-            <!-- 邮箱 -->
-            <div id="channelEmailPane" data-page-node-id="RXwrteLIOKea7zxIGPlipC">
-              <label class="field" data-page-node-id="WAYNaCG04pOIDIwIfC1dd5">
-                <span data-page-node-id="8jE5pCun6DpwA6ieSvqyK3">邮箱</span>
-                <input id="authEmail" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" data-page-node-id="jHBVv120RJXdqzYefTxtFE">
-                <em class="field-error" id="authEmailError" data-page-node-id="tUiyRC1MmGiJxjzVXAnKm5"></em>
-              </label>
-            </div>
+            <label class="field" data-page-node-id="WAYNaCG04pOIDIwIfC1dd5">
+              <span data-page-node-id="8jE5pCun6DpwA6ieSvqyK3">邮箱或手机号</span>
+              <input id="authId" type="text" autocomplete="username" inputmode="email" placeholder="you@example.com 或 11 位手机号" data-page-node-id="jHBVv120RJXdqzYefTxtFE">
+              <em class="field-error" id="authIdError" data-page-node-id="tUiyRC1MmGiJxjzVXAnKm5"></em>
+            </label>
 
             <label class="field" id="authPasswordWrap" data-page-node-id="G91jqqP10QoUrRRxLwZhv0">
               <span data-page-node-id="OVwEGafV0m5k1XXbAzAbmG">密码</span>
@@ -3362,13 +3446,43 @@
               <em class="field-error" id="authPasswordError" data-page-node-id="z6HTXLFhffx3ESz5QHKQqa"></em>
             </label>
 
+            <div id="authCodeRow" hidden="" data-page-node-id="b9zmYeEKK0z0TI7l8F4CFJ">
+              <div class="auth-row" data-page-node-id="rYmcszlai6c7EcGh9INyBU">
+                <label class="field" data-page-node-id="jY6X5Dwiej6Zu7o7VcMZLA">
+                  <span id="authCodeLabel" data-page-node-id="laj3TzeDHbaImZy1WrQJ2m">邮箱验证码</span>
+                  <input id="authCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 位数字" data-page-node-id="BYP60WuHHVv9JfjQJfHDC1">
+                </label>
+                <button class="code-btn" id="authSendCode" type="button" data-page-node-id="DfnfFSST07h228naFfKhaY">获取验证码</button>
+              </div>
+              <em class="field-error" id="authCodeError" data-page-node-id="IEvT5Z1oamAw8bm3NgmHCP"></em>
+            </div>
+
             <p class="auth-msg" id="authMessage" role="status" aria-live="polite" data-page-node-id="t6K6j4lz9EIDmYnx9xZ2xe"></p>
             <button class="btn btn-primary auth-submit" id="authSubmit" type="button" data-page-node-id="6TqJhKLlDJdg2yxVIKTH3p">登录</button>
-            <p class="auth-hint" id="authHint" data-page-node-id="AICAozZbv9y9LVypDktwi3">还没有账号？点上面的「注册」，用邮箱验证码开通。</p>
+            <p class="auth-hint" id="authHint" data-page-node-id="AICAozZbv9y9LVypDktwi3">输入邮箱或手机号 + 密码即可登录。</p>
+            <p class="auth-hint" id="authSignupWrap" data-page-node-id="authSignupWrap">
+              <button class="auth-tab" id="authGoSignup" type="button" style="height:auto;padding:0;flex:0 0 auto;text-decoration:underline;color:var(--purple)" data-page-node-id="authGoSignup">还没有账号？点这里注册</button>
+            </p>
             <p class="auth-hint" id="authForgotWrap" data-page-node-id="PFiSXvPM6RArR8n6rkSC93">
               <button class="auth-tab" id="authForgot" type="button" style="height:auto;padding:0;flex:0 0 auto;text-decoration:underline;color:var(--purple)" data-page-node-id="T9cV6UWaiwHV7d95vy5Svx">忘记密码？</button>
             </p>
 
+            <div class="auth-cap" id="authCapWrap" hidden>
+              <div class="auth-cap-head"><span aria-hidden="true">🛡️</span> 人机验证</div>
+              <div class="auth-cap-slot" id="authCapSlot"></div>
+              <p class="auth-cap-note" id="authCapNote"></p>
+            </div>
+
+            <div class="auth-divider" data-page-node-id="RmSPr8Fzn8CsOzOWCMdwZ5"><span data-page-node-id="uoSXNpDy64wcP9xxemHSDs">或</span></div>
+            <div class="oauth-row" data-page-node-id="WDudQOZog7GEqdOvW59KiQ">
+              <button class="oauth-btn oauth-wechat" id="authWechat" type="button" data-page-node-id="yOfwe0YfEtFVTBC4VDRkI0">
+                <span aria-hidden="true" data-page-node-id="spQv6OBxjbHEg1cKndEH6i">💬</span> 微信登录
+              </button>
+              <button class="oauth-btn oauth-workbuddy" id="authWorkbuddy" type="button" data-page-node-id="bwk5xSpBE5uY1JJyF6FHnC">
+                <span aria-hidden="true" data-page-node-id="U0X6kCBH6fea0fg9lwP87v">🦉</span> WorkBuddy 登录
+              </button>
+            </div>
+            <p class="auth-hint oauth-note" data-page-node-id="BH2ODQLFCQHZmb0VwydKKz">微信 / WorkBuddy 登录需要在正式域名下使用；本地预览打不开是正常的。</p>
           </div>
           <div id="accountSignedIn" hidden="" data-page-node-id="EMqwR8MzogpolTsGR7RyFW">
             <div class="panel-mail" id="accountMail" data-page-node-id="vD2aj9jAvQ9ECzaCtcsLn2"></div>
@@ -3391,7 +3505,7 @@
       <div class="hero-content" data-page-node-id="8mkXtyqv7NWPWw76p2Xezl">
         <div class="eyebrow" data-page-node-id="YMZA00AbfszVHcIsVMZimo"><span class="dot" aria-hidden="true" data-page-node-id="neTChgmuqw6ZqvSh7IS0pk"></span> 每天 10 分钟 · 两门功课一起进步</div>
         <h1 data-page-node-id="QP6uPoeRq3twgTDxPLz2A1" style="">背单词、订正错题<br data-page-node-id="FDhENmEorsE1rsyMv0yasH"><span data-page-node-id="O4RyvL8JDVbILvdIttDQ8q">今天想学哪一门？</span></h1>
-        <p data-page-node-id="gaTKEylDmllDTMAtVIuTVs">右边两扇门，一扇通向英语单词，一扇通向数学错题。挑一扇推开，学习通陪你今天也前进一步。</p>
+        <p data-page-node-id="gaTKEylDmllDTMAtVIuTVs">右边两扇门，一扇通向英语单词，一扇通向数学错题。挑一扇推开，知小兜陪你今天也前进一步。</p>
       </div>
       <div class="hero-art" aria-hidden="true" data-page-node-id="k68QNiCQiwhOdcsBD0jHu8">
         <div class="float-emoji f1" data-page-node-id="3hsCD27xJbHlNsQE6XtaCh">🔤</div>
@@ -3447,7 +3561,7 @@
       <div class="hero-content" data-page-node-id="22IA8AAbhuT2h1D3J6G1DT">
         <div class="eyebrow" data-page-node-id="L5SRageYQBsgHJGG27GP0y"><span class="dot" aria-hidden="true" data-page-node-id="RKddAYRyFfpbY9ICRqDua7"></span> <span id="homeEnGrade" data-page-node-id="uHoOoNzZEp9OjSHtdlyZHm">三年级</span> · <span id="homeEnBook" data-page-node-id="BthWd6MjJCdZskRxncgjGr">全国通用版</span> · 每日 10 分钟</div>
         <h1 data-page-node-id="bYNuGJOP02uASuwNPfMMGH">每天一点点<br data-page-node-id="qwACFl7QV85JwEJz8DB2wC"><span data-page-node-id="bGVU4UER5rEBdwd6K6no8B">单词记得牢！</span></h1>
-        <p data-page-node-id="fzgXoCHqkxtn8l1BgDQetC">听一听、读一读、拼一拼，跟着学习通把英语单词装进口袋。今天也来认识 10 个新朋友吧！</p>
+        <p data-page-node-id="fzgXoCHqkxtn8l1BgDQetC">听一听、读一读、拼一拼，跟着知小兜把英语单词装进口袋。今天也来认识 10 个新朋友吧！</p>
         <div class="hero-actions" data-page-node-id="TLohfQa3UILkv3Hm5AVESW">
           <button class="btn btn-white" id="startDaily" type="button" data-page-node-id="pZOBrel60MLrsQrk82dHzu">🚀 开始今日学习</button>
           <a class="btn btn-ghost-light" href="#/quiz/all" data-page-node-id="74tUxAEJhLVditnAMxPfLL">🎲 随机挑战</a>
@@ -3464,7 +3578,7 @@
       </div>
     </div>
 
-    <a class="back-btn" href="#/home" style="margin-bottom:14px;display:inline-flex;" data-page-node-id="SIRUzG4qRGZlMjU2rbU4km">← 回到学习通首页</a>
+    <a class="back-btn" href="#/home" style="margin-bottom:14px;display:inline-flex;" data-page-node-id="SIRUzG4qRGZlMjU2rbU4km">← 回到知小兜首页</a>
 
     <div class="stats-grid" data-page-node-id="Vo2aHlPPBfkg963pJdSlJE">
       <article class="panel" data-page-node-id="3mq5UVXqgs9TanF8klMis8">
@@ -3686,7 +3800,7 @@
 
   <!-- ================= 数学主页 ================= -->
   <section class="view" id="view-home-math" data-page-node-id="rY4MtWF2I4iRFHKaa2l33v">
-    <a class="back-btn" href="#/home" style="margin-bottom:16px;display:inline-flex;" data-page-node-id="ktW017R3wLKXDw8InWFffm">← 回到学习通首页</a>
+    <a class="back-btn" href="#/home" style="margin-bottom:16px;display:inline-flex;" data-page-node-id="ktW017R3wLKXDw8InWFffm">← 回到知小兜首页</a>
     <div class="math-hero" data-page-node-id="KBAgh4BHe3MI3TDV5WNk5o">
       <div class="math-hero-copy" data-page-node-id="T2CbHGnIKV2ZVGwWY37mZp">
         <span class="eyebrow-dark" data-page-node-id="HDlhdzPH8i6bQAcCKgiVI7">MATH ERROR BOOK</span>
@@ -3952,19 +4066,21 @@
     </div>
     <div class="chinese-intro">
       <div class="chinese-intro-icon">✏️</div>
-      <div><h2>每天认识几个字，写出自己的好句子</h2><p>跟随左侧年级切换内容，练习进度保存在当前设备。</p></div>
+      <div><h2>每天认识几个字，写出自己的好句子</h2><p id="cnIntroText">跟随左侧年级切换内容，练习进度保存在当前设备。</p></div>
     </div>
     <div class="chinese-tabs" role="tablist" aria-label="语文学习内容">
       <button class="chinese-tab active" type="button" data-cn-tab="characters" role="tab" aria-selected="true">🧩 生字学习</button>
       <button class="chinese-tab" type="button" data-cn-tab="sentences" role="tab" aria-selected="false">📝 词语与语句</button>
       <button class="chinese-tab" type="button" data-cn-tab="practice" role="tab" aria-selected="false">🌱 仿写练习</button>
+      <button class="chinese-tab" type="button" data-cn-tab="vocab" role="tab" aria-selected="false">📕 生词本</button>
     </div>
     <div class="chinese-toolbar">
       <label class="chinese-search"><span aria-hidden="true">🔎</span><input id="cnSearch" type="search" placeholder="搜索汉字、拼音或词语…" autocomplete="off"></label>
       <span class="chinese-count" id="cnCount">正在准备内容…</span>
     </div>
     <div id="cnCharacters" class="chinese-panel">
-      <div class="chinese-tip">点汉字卡片查看拼音、部首和组词，也可以点击 🔊 听读音。</div>
+      <div class="chinese-tip" id="cnUnitNote">点汉字卡片进入生字详情页，查看拼音、部首、组词和笔顺动画；卡片上的按钮仍可直接听读、标记或收词。</div>
+      <div class="cn-unit-bar" id="cnUnitBar" role="tablist" aria-label="生字单元"></div>
       <div class="chinese-card-grid" id="cnCharacterGrid"></div>
     </div>
     <div id="cnSentences" class="chinese-panel" hidden>
@@ -3972,22 +4088,98 @@
       <div class="chinese-sentence-list" id="cnSentenceList"></div>
     </div>
     <div id="cnPractice" class="chinese-panel" hidden>
-      <div class="chinese-practice-card">
-        <span class="chinese-kicker">今日表达练习</span>
-        <h2 id="cnPromptTitle">试着用一个词语写句子</h2>
-        <p id="cnPromptText">选择下面的提示，写出自己的句子吧。</p>
-        <div class="chinese-word-prompt" id="cnPromptWord">认真</div>
-        <label class="chinese-answer-label" for="cnAnswer">我的句子</label>
-        <textarea id="cnAnswer" rows="3" maxlength="160" placeholder="例如：我认真地完成了今天的阅读任务。"></textarea>
-        <div class="chinese-practice-actions">
-          <button class="btn btn-soft" type="button" id="cnNewPrompt">换一个提示</button>
-          <button class="btn btn-primary" type="button" id="cnSaveAnswer">保存练习</button>
+      <div class="chinese-mode-switch" role="tablist" aria-label="练习方式">
+        <button class="chinese-mode-btn active" type="button" data-cn-practice="write" role="tab" aria-selected="true">✍️ 仿写句子</button>
+        <button class="chinese-mode-btn" type="button" data-cn-practice="quiz" role="tab" aria-selected="false">🎯 生字闯关</button>
+      </div>
+      <div id="cnPracticeWrite">
+        <div class="chinese-practice-card">
+          <span class="chinese-kicker">今日表达练习</span>
+          <h2 id="cnPromptTitle">试着用一个词语写句子</h2>
+          <p id="cnPromptText">选择下面的提示，写出自己的句子吧。</p>
+          <div class="chinese-word-prompt" id="cnPromptWord">认真</div>
+          <label class="chinese-answer-label" for="cnAnswer">我的句子</label>
+          <textarea id="cnAnswer" rows="3" maxlength="160" placeholder="例如：我认真地完成了今天的阅读任务。"></textarea>
+          <div class="chinese-practice-actions">
+            <button class="btn btn-soft" type="button" id="cnNewPrompt">换一个提示</button>
+            <button class="btn btn-primary" type="button" id="cnSaveAnswer">保存练习</button>
+          </div>
+          <p class="chinese-save-note" id="cnPracticeNote" aria-live="polite">写完后可以保存，练习记录只保存在本机。</p>
         </div>
-        <p class="chinese-save-note" id="cnPracticeNote" aria-live="polite">写完后可以保存，练习记录只保存在本机。</p>
+      </div>
+      <div id="cnPracticeQuiz" hidden>
+        <div class="chinese-practice-card cn-quiz-card">
+          <span class="chinese-kicker">生字闯关</span>
+          <h2 id="cnQuizTitle">看拼音，选出正确的字</h2>
+          <p class="cn-quiz-meta" id="cnQuizMeta">准备开始…</p>
+          <div class="cn-quiz-question" id="cnQuizQuestion"><b>—</b></div>
+          <div class="cn-quiz-options" id="cnQuizOptions"></div>
+          <p class="cn-quiz-feedback" id="cnQuizFeedback" aria-live="polite"></p>
+          <div class="chinese-practice-actions">
+            <button class="btn btn-primary" type="button" id="cnQuizNext" disabled>下一题</button>
+            <button class="btn btn-soft" type="button" id="cnQuizRestart">再来一轮</button>
+          </div>
+          <p class="chinese-save-note" id="cnQuizStats"></p>
+        </div>
       </div>
       <div class="chinese-history-card"><h3>📒 我的表达记录</h3><div id="cnHistory"><p class="chinese-empty">还没有保存的句子，写下第一句吧！</p></div></div>
     </div>
-    <p class="chinese-disclaimer">内容说明：本专区首版提供人教版年级学习方向的基础练习示例，并非人民教育出版社完整官方生字表或课文汇编。例句为原创练习内容。</p>
+    <div id="cnVocab" class="chinese-panel" hidden>
+      <div class="chinese-tip">把认识不了的词收进生词本，随时听读巩固。点生字卡片上的「＋ 生词」可以一键收录组词，也可以在下面手动添加。</div>
+      <div class="cn-vocab-add">
+        <input id="cnVocabWord" type="text" maxlength="12" placeholder="词语（必填）" autocomplete="off">
+        <input id="cnVocabPinyin" type="text" maxlength="30" placeholder="拼音（可选）" autocomplete="off">
+        <input id="cnVocabExample" type="text" maxlength="60" placeholder="例句（可选）" autocomplete="off">
+        <button class="btn btn-primary" type="button" id="cnVocabAdd">＋ 收进生词本</button>
+      </div>
+      <div class="cn-vocab-list" id="cnVocabList"></div>
+      <p class="chinese-save-note" id="cnVocabNote" aria-live="polite"></p>
+    </div>
+    <p class="chinese-disclaimer" id="cnDisclaimer">内容说明：本专区首版提供人教版年级学习方向的基础练习示例，并非人民教育出版社完整官方生字表或课文汇编。例句为原创练习内容。</p>
+  </section>
+
+  <!-- ================= 语文生字详情页 ================= -->
+  <section class="view" id="view-chinese-char">
+    <div class="mode-top settings-top">
+      <a class="back-btn" href="#/chinese" aria-label="返回语文专区">← 返回语文专区</a>
+      <div class="mode-title">
+        <strong>生字详情</strong>
+        <small id="cnpSub">拼音 · 部首 · 组词 · 笔顺</small>
+      </div>
+    </div>
+    <div class="cn-charpage">
+      <div id="cnpMain">
+        <div class="cn-modal-grid">
+          <div class="cn-tianzige"><span class="cn-tz-char" id="cnpChar"></span><div class="cn-tz-pinyin" id="cnpPinyinBig"></div></div>
+          <div class="cn-modal-info">
+            <p>拼音：<b id="cnpPinyin"></b></p>
+            <p>部首：<b id="cnpRadical"></b>　组词：<b id="cnpWord"></b></p>
+            <p>笔画：<b id="cnpStrokeCount">—</b>　笔顺：<b id="cnpStrokeState">加载中…</b></p>
+            <p class="cn-modal-example" id="cnpExample"></p>
+          </div>
+        </div>
+        <div class="cn-stroke-box">
+          <svg class="cn-stroke-svg" id="cnpSvg" viewBox="0 0 1024 1024" aria-label="笔顺演示"></svg>
+          <div class="cn-stroke-side">
+            <div class="cn-stroke-count" id="cnpStep">第 0 / 0 笔</div>
+            <div class="cn-stroke-hint">点击「下一笔」逐笔显示，也可以自动播放看完整笔顺。</div>
+            <div class="cn-stroke-btns">
+              <button class="cn-stroke-btn" type="button" id="cnpPrev">‹ 上一笔</button>
+              <button class="cn-stroke-btn" type="button" id="cnpNext">下一笔 ›</button>
+              <button class="cn-stroke-btn" type="button" id="cnpAuto">▶ 自动播放</button>
+              <button class="cn-stroke-btn" type="button" id="cnpReset">↺ 重来</button>
+            </div>
+          </div>
+        </div>
+        <p class="cn-modal-fallback" id="cnpFallback" hidden>笔顺数据需要联网加载，田字格和字义不受影响。</p>
+        <div class="cn-modal-actions">
+          <button class="cn-mini-btn" type="button" id="cnpSpeak">🔊 听读</button>
+          <button class="cn-mini-btn" type="button" id="cnpMaster"></button>
+          <button class="cn-mini-btn" type="button" id="cnpVocab"></button>
+        </div>
+      </div>
+      <p class="chinese-empty" id="cnpEmpty" hidden></p>
+    </div>
   </section>
 
   <!-- ================= 学习进度仪表盘 ================= -->
@@ -4001,9 +4193,9 @@
     </div>
 
     <div class="settings-body" data-page-node-id="DaShBoArD9GoOKsjjl6807">
-      <section class="wl-home-hero" aria-label="Wordlearn 学习乐园欢迎区">
+      <section class="wl-home-hero" aria-label="知小兜学习乐园欢迎区">
         <div class="wl-home-copy">
-          <span class="wl-home-kicker"><i aria-hidden="true"></i> WORDLEARN · 学习乐园</span>
+          <span class="wl-home-kicker"><i aria-hidden="true"></i> 知小兜 · 学习乐园</span>
           <h1>今天，想解锁什么新知识？</h1>
           <p>每天进步一点点，让好奇心带你发现更大的世界。</p>
           <div class="wl-home-grade"><span aria-hidden="true">🎒</span><span id="homeWelcomeGrade">正在读取年级…</span><span class="wl-home-grade-dot">·</span><span>专属学习空间</span></div>
@@ -4082,7 +4274,7 @@
 
   <!-- ============ AI 讲题老师 ============ -->
   <section class="view" id="view-tutor">
-    <a class="back-btn" href="#/home" style="margin-bottom:16px;display:inline-flex;">← 回到学习通首页</a>
+    <a class="back-btn" href="#/home" style="margin-bottom:16px;display:inline-flex;">← 回到知小兜首页</a>
 
     <div class="tutor-head">
       <div class="tutor-head-row">
@@ -4318,6 +4510,7 @@
         <details class="settings-details" data-page-node-id="K8QJd3vEPOSb9zBVCAuwvr">
           <summary data-page-node-id="DTaZjApUbAjDGpqFDTiYVE">更新日志</summary>
           <ul class="settings-log" data-page-node-id="lV1seutVizr6L3baCdKIGt">
+            <li><b>v1.9</b> 语文加入《涂重点 · 五年级上册》教材（8 单元 / 25 课 / 218 个一类生字），左下角可切换语文上册 / 下册</li>
             <li><b>v1.6</b> 登录可接入人机验证（Cap）：设置页填好自建实例后，获取验证码和提交登录都要先过一道验证</li>
             <li><b>v1.5</b> 错题试卷：数学错题 + 英语错词汇总成一张卷子，在线作答自动判分，也能打印出来用笔写</li>
             <li><b>v1.4</b> 左侧导航三端响应式布局、学习进度仪表盘、数学解题挑战、AI 讲题老师</li>
@@ -4329,12 +4522,12 @@
         </details>
 
         <p class="settings-note" data-page-node-id="QWuNG5ldmtD9VXhiYiuxzC">
-          学习通只在你自己的设备和你自己的云端账号里保存学习记录，不收集任何额外的个人信息。
+          知小兜只在你自己的设备和你自己的云端账号里保存学习记录，不收集任何额外的个人信息。
           未登录时数据只存在本机浏览器里，清空浏览器数据会一起清掉，重要进度建议先导出备份。
         </p>
       </section>
 
-      <p class="settings-foot" data-page-node-id="6vOVQvO4JidPMUmsYhlcyk">学习通 · 给小朋友的英语单词与数学错题本 🦉</p>
+      <p class="settings-foot" data-page-node-id="6vOVQvO4JidPMUmsYhlcyk">知小兜 · 给小朋友的英语单词、语文生字与数学错题本 🦉</p>
     </div>
   </section>
 
@@ -4456,7 +4649,7 @@
       <div class="paper-score" id="paperScore" hidden></div>
       <div class="paper-rule"></div>
       <div id="paperBody"></div>
-      <p class="paper-note" style="margin-top:18px;">学习通 · 错题试卷　答错的题会留在错题本里继续练，答对的会自动往「已掌握」挪。</p>
+      <p class="paper-note" style="margin-top:18px;">知小兜 · 错题试卷　答错的题会留在错题本里继续练，答对的会自动往「已掌握」挪。</p>
       <div class="paper-answer-sheet" id="paperAnswerSheet" hidden></div>
     </div>
   </section>
@@ -4498,6 +4691,17 @@
       </div>
     </div>
     <div class="settings-body" id="classroomRoot" aria-live="polite"></div>
+  </section>
+
+  <section class="view" id="view-classpapers">
+    <div class="mode-top settings-top">
+      <a class="back-btn" href="#/home" aria-label="返回学习仪表盘">←</a>
+      <div class="mode-title">
+        <strong>班级试卷</strong>
+        <small>老师给全班统一发卷，学生在线作答自动判分</small>
+      </div>
+    </div>
+    <div class="settings-body" id="classPaperRoot" aria-live="polite"></div>
   </section>
 </main>
   </div>
@@ -4546,10 +4750,44 @@
     getUser: () => (typeof authState === "undefined" ? null : authState.user),
     openLogin: () => {
       authState.panelOpen = true;
-      authState.mode = "login";
       renderAccountPanel();
-      const field = $("#authEmail");
+      const field = $("#authId");
       if (field) field.focus();
+    },
+    // ---- 班级试卷（class-papers.js）：题库查询 + 指定卷进作答流程 ----
+    enBookList: () => EN_BOOKS.map((book) => ({
+      id: book.id, name: book.name, short: book.short, editions: (book.editions || []).slice()
+    })),
+    listUnits: (grade, book) => ALL_UNITS
+      .filter((unit) => unit.grade === Number(grade) && unit.book === book)
+      .map((unit) => ({
+        id: unit.id,
+        name: unit.name,
+        words: (unit.words || []).map((word) => ({ id: word.id, w: word.w, zh: word.zh, ipa: word.ipa }))
+      })),
+    mathBookList: () => MATH_BOOKS.map((book) => ({ id: book.id, name: book.name, short: book.short })),
+    mathKps: (bookId, grade) => mathBookKps(bookId, grade),
+    startAssignedPaper: (spec) => {
+      paperSession = {
+        title: spec.title,
+        sections: spec.sections,
+        total: spec.total,
+        answerMode: "none",
+        withAnswer: false,
+        graded: false,
+        judged: 0,
+        right: 0,
+        wrong: 0,
+        createdAt: Date.now(),
+        assignment: {
+          paperId: spec.paperId,
+          classroomId: spec.classroomId,
+          classroomName: spec.classroomName || "",
+          dueOn: spec.dueOn || null
+        }
+      };
+      if (location.hash === "#/paper") renderPaperSheet();
+      else location.hash = "#/paper";
     }
   };
 
@@ -4558,6 +4796,9 @@
      （必须放在词库与状态之前，prepareUnits 要用到 currentGrade / currentEnBook）
      ========================================================= */
   const STORAGE_KEY = "wordHeroState.v1";
+  // 语文专区（生字 / 生词本 / 表达记录）按年级存档，键前缀固定；
+  // 备份、换账号清理都要认得它，否则这部分记录会丢或串号。
+  const CHINESE_KEY_PREFIX = "wordlearn.chinese.v1.";
   const GRADES = [1, 2, 3, 4, 5, 6];
   const DEFAULT_GRADE = 3;          // 旧版本只有一套基础词库，等价于三年级
   const DEFAULT_EN_BOOK = "general";
@@ -4612,7 +4853,7 @@
   let TOTAL_WORDS = 0;
   let GOAL = 10;
   // 应用版本：显示在设置页「关于」，改动较大时手动加一
-  const APP_VERSION = "1.6.0";
+  const APP_VERSION = "1.9.0";
   let dataReady = false;
   let wordDataFailed = false;
 
@@ -5256,7 +5497,8 @@
         if (!key) continue;
         const isEn = key.indexOf(STORAGE_KEY) === 0 && key.indexOf("Cache") !== 0;
         const isMath = key.indexOf("studyHubMath.v1") === 0;
-        if (!isEn && !isMath) continue;
+        const isChinese = key.indexOf(CHINESE_KEY_PREFIX) === 0;
+        if (!isEn && !isMath && !isChinese) continue;
         const raw = localStorage.getItem(key) || "";
         stats.bytes += raw.length;
         let payload = null;
@@ -5264,7 +5506,7 @@
         if (isEn) {
           stats.profiles += 1;
           stats.words += Object.keys((payload && payload.learned) || {}).length;
-        } else {
+        } else if (isMath) {
           stats.math += ((payload && payload.items) || []).length;
         }
       }
@@ -5317,7 +5559,7 @@
       for (let i = 0; i < localStorage.length; i += 1) {
         const key = localStorage.key(i);
         if (!key) continue;
-        if (key.indexOf(STORAGE_KEY) !== 0 && key.indexOf("studyHubMath.v1") !== 0) continue;
+        if (key.indexOf(STORAGE_KEY) !== 0 && key.indexOf("studyHubMath.v1") !== 0 && key.indexOf(CHINESE_KEY_PREFIX) !== 0) continue;
         if (key.indexOf("Cache") !== -1) continue;       // 词库缓存不用备份，徒增体积
         const raw = localStorage.getItem(key);
         try { data[key] = JSON.parse(raw); } catch (error) { /* 坏档跳过 */ }
@@ -5342,7 +5584,7 @@
       return;
     }
     const stamp = new Date();
-    const name = "学习通备份-" + stamp.getFullYear()
+    const name = "知小兜备份-" + stamp.getFullYear()
       + String(stamp.getMonth() + 1).padStart(2, "0")
       + String(stamp.getDate()).padStart(2, "0") + ".json";
     try {
@@ -5381,12 +5623,13 @@
       return;
     }
     if (!payload || payload.app !== "studyhub" || !payload.profiles || typeof payload.profiles !== "object") {
-      if (note) note.textContent = "这个文件不是学习通导出的备份。";
-      toast("这不是学习通的备份文件");
+      if (note) note.textContent = "这个文件不是知小兜导出的备份。";
+      toast("这不是知小兜的备份文件");
       return;
     }
     const keys = Object.keys(payload.profiles).filter((key) =>
-      key.indexOf(STORAGE_KEY) === 0 || key.indexOf("studyHubMath.v1") === 0);
+      key.indexOf(STORAGE_KEY) === 0 || key.indexOf("studyHubMath.v1") === 0
+      || key.indexOf(CHINESE_KEY_PREFIX) === 0);
     if (keys.length === 0) {
       if (note) note.textContent = "备份里没有学习档案。";
       toast("备份文件是空的");
@@ -5678,7 +5921,7 @@
   }
 
   function setTitle(text) {
-    document.title = text ? text + " · 学习通" : "学习通 · 小学生英语单词与数学错题本";
+    document.title = text ? text + " · 知小兜" : "知小兜 · 小学生英语单词、语文生字与数学错题本";
   }
 
   function goHome() {
@@ -7054,7 +7297,7 @@
   function tutorSystemPrompt() {
     const grade = gradeLabel(currentGrade);
     const common = [
-      "你是「学习通」里的一位小学讲题老师，正在陪一位" + grade + "的学生一起做一道题。",
+      "你是「知小兜」里的一位小学讲题老师，正在陪一位" + grade + "的学生一起做一道题。",
       "",
       "你的立场：",
       "- 学生是来学「怎么想」的，不只是来要一个答案。",
@@ -8543,7 +8786,11 @@
   }
 
   function paperJudge(item, input) {
-    if (item.kind === "math") return paperMathMatch(input, item.answer);
+    if (item.kind === "math") {
+      // 班级试卷的数学题可能带 accept 多个可接受答案，逐个试
+      const accepts = Array.isArray(item.accept) && item.accept.length ? item.accept : [item.answer];
+      return accepts.some((answer) => paperMathMatch(input, answer));
+    }
     return item.mode === "zh2en"
       ? paperNorm(input) === paperNorm(item.answer)
       : paperZhMatch(input, item.answer);
@@ -8722,7 +8969,8 @@
       + " · 数学 " + mathBookMeta(currentMathBook).short
       + " · 英语 " + ((enBookMeta(currentEnBook) || {}).short || "通用")
       + " · " + new Date(paper.createdAt).toLocaleDateString("zh-CN")
-      + " · 共 " + paper.total + " 题";
+      + " · 共 " + paper.total + " 题"
+      + (paper.assignment && paper.assignment.classroomName ? " · " + paper.assignment.classroomName + " 发卷" : "");
     $("#paperName").textContent = paper.title;
     $("#paperNamePrint").textContent = paper.title;
     $("#paperMeta").textContent = meta;
@@ -8862,6 +9110,10 @@
     paper.right = right;
     paper.wrong = wrong;
     paperApplyResult(right);
+    // 老师发的班级试卷：成绩 + 每题对错回传给老师
+    if (paper.assignment && window.WordlearnClassPapers && window.WordlearnClassPapers.submitResult) {
+      window.WordlearnClassPapers.submitResult(paper.assignment, paperFlatItems());
+    }
     renderPaperSheet();
 
     const rate = judged ? Math.round((right / judged) * 100) : 0;
@@ -8909,6 +9161,7 @@
   }
 
   function resetPaper() {
+    const wasAssigned = paperSession && paperSession.assignment;
     const keepTitle = paperSession ? paperSession.title : "";
     paperSession = null;
     $("#paperSheet").hidden = true;
@@ -8920,6 +9173,8 @@
     renderPaperNote();
     setTitle("错题组卷");
     window.scrollTo(0, 0);
+    // 班级试卷交完卷回到班级试卷页，别掉进错题组卷的设置页
+    if (wasAssigned) location.hash = "#/classpapers";
   }
 
   /* ---------- 结果页
@@ -9036,7 +9291,7 @@
 
     // 英语相关页面依赖 words.json；数学模块不依赖，词库挂了也能用
     // 学习仪表盘现在就是默认首页，所以它也要等词库
-    const englishViews = ["unit", "learn", "quiz", "spell", "match", "wrong", "result", "paper"];
+    const englishViews = ["unit", "learn", "quiz", "spell", "match", "wrong", "result", "paper", "classpapers"];
     const mathViews = ["math"];
     const needsWords = englishViews.includes(view)
       || view === "dashboard"
@@ -9050,7 +9305,7 @@
     }
     if (!mathViews.includes(view) && view !== "home" && !englishViews.includes(view)
       && view !== "settings" && view !== "dashboard" && view !== "tutor" && view !== "account"
-      && view !== "paper" && view !== "chinese" && view !== "classroom") {
+      && view !== "paper" && view !== "chinese" && view !== "classroom" && view !== "classpapers") {
       goHome();
       return;
     }
@@ -9059,6 +9314,10 @@
       showView("classroom");
       if (window.WordlearnClassroom) window.WordlearnClassroom.render();
       setTitle("班级作业");
+    } else if (view === "classpapers") {
+      showView("classpapers");
+      if (window.WordlearnClassPapers) window.WordlearnClassPapers.render();
+      setTitle("班级试卷");
     } else if (view === "tutor") {
       showView("tutor");
       renderTutor();
@@ -9133,9 +9392,18 @@
       showView("result");
       renderResult();
     } else if (view === "chinese") {
-      showView("chinese");
-      if (window.renderChineseZone) window.renderChineseZone();
-      setTitle("语文专区");
+      if (argument === "char") {
+        showView("chinese-char");
+        const charQuery = new URLSearchParams(raw.split("?")[1] || "");
+        if (window.renderChineseCharPage) {
+          window.renderChineseCharPage(charQuery.get("c") || "", charQuery.get("g") || "");
+        }
+        setTitle("生字详情");
+      } else {
+        showView("chinese");
+        if (window.renderChineseZone) window.renderChineseZone();
+        setTitle("语文专区");
+      }
     } else if (view === "paper") {
       showView("paper");
       if (paperSession) {
@@ -9519,6 +9787,8 @@
         location.hash = unitId && getUnit(unitId) ? "#/unit/" + unitId : "#/home/en";
       } else if (view === "math-add" || view === "math-review") {
         location.hash = "#/home/math";
+      } else if (view === "chinese-char") {
+        location.hash = "#/chinese";
       } else if (view === "home-en" || view === "home-math") {
         location.hash = "#/home";
       }
@@ -9547,8 +9817,9 @@
     en: ["home-en", "unit", "learn", "quiz", "spell", "match", "wrong", "result"],
     math: ["home-math", "math-add", "math-solve", "math-review"],
     paper: ["paper"],
-    chinese: ["chinese"],
+    chinese: ["chinese", "chinese-char"],
     classroom: ["classroom"],
+    classpapers: ["classpapers"],
     account: ["account"],
     settings: ["settings"]
   };
@@ -9618,6 +9889,7 @@
       paper: "#/paper",
       chinese: "#/chinese",
       classroom: "#/classroom",
+      classpapers: "#/classpapers",
       account: "#/account",
       settings: "#/settings"
     };
@@ -9670,12 +9942,40 @@
       if (event.key === "Escape" && authState.panelOpen) openAccountPanel(false);
     });
 
-    $("#authTabLogin").addEventListener("click", () => switchAuthMode("login"));
-    $("#authTabSignup").addEventListener("click", () => switchAuthMode("signup"));
+    $("#authSendCode").addEventListener("click", () => { sendLoginCode(); });
     $("#authSubmit").addEventListener("click", () => { submitAuth(); });
 
+    // 「还没有账号？点这里注册」：展开验证码行
+    const goSignup = $("#authGoSignup");
+    if (goSignup) goSignup.addEventListener("click", () => { openSignup(); });
+
+    // 第三方一键登录
+    const wechatBtn = $("#authWechat");
+    if (wechatBtn) wechatBtn.addEventListener("click", () => { startOAuth("wechat"); });
+    const wbBtn = $("#authWorkbuddy");
+    if (wbBtn) wbBtn.addEventListener("click", () => { startOAuth("workbuddy"); });
+
+    // 账号输入变化后：验证码文案跟着走；之前的验证码 challenge 若对不上就作废
+    const idField = $("#authId");
+    if (idField) {
+      idField.addEventListener("input", () => {
+        const kind = otpKindNow();
+        const codeLabel = $("#authCodeLabel");
+        if (codeLabel) codeLabel.textContent = kind === "phone" ? "短信验证码" : "邮箱验证码";
+        const codeInput = $("#authCode");
+        if (codeInput) codeInput.placeholder = kind === "phone" ? "短信中的 6 位数字" : "6 位数字";
+        if (authState.pendingOtp) {
+          const next = currentIdentifier();
+          if (!pendingMatches(authState.pendingOtp, next)) {
+            authState.pendingOtp = null;
+            renderAccountPanel();
+          }
+        }
+      });
+    }
+
     // 回车提交：登录框里按回车等于点「登录」
-    ["#authEmail", "#authPassword"].forEach((sel) => {
+    ["#authId", "#authPassword", "#authCode"].forEach((sel) => {
       const field = $(sel);
       if (!field) return;
       field.addEventListener("keydown", (event) => {
@@ -9706,11 +10006,12 @@
     const forgot = $("#authForgot");
     if (forgot) {
       forgot.addEventListener("click", async () => {
-        const email = emailOf($("#authEmail").value);
-        if (!validEmail(email)) {
-          setAuthMessage("error", "先在邮箱栏填好你的邮箱，再点忘记密码");
+        const id = currentIdentifier();
+        if (id.kind !== "email" || !validEmail(id.value)) {
+          setAuthMessage("error", "忘记密码目前只支持邮箱：先在上面填好邮箱再点这里");
           return;
         }
+        const email = id.value;
         const started = await cloud.auth.resetPasswordForEmail(email);
         if (started.error) {
           setAuthMessage("error", errorText(started.error, "重置邮件没发出去，稍后再试"));
@@ -9799,9 +10100,8 @@
     const accountBoxClick = async (event) => {
       if (event.target.closest('[data-acct-act="login"]')) {
         authState.panelOpen = true;
-        authState.mode = "login";
         renderAccountPanel();
-        const field = $("#authEmail");
+        const field = $("#authId");
         if (field) field.focus();
         return;
       }
@@ -9992,8 +10292,7 @@
     ready: false,          // SDK 是否可用
     user: null,            // { id, email, phone, name, via }
     busy: false,
-    mode: "login",         // login | signup
-    channel: "email",      // email | phone  —— 账号载体
+    otpOpen: false,        // 验证码行是否展开（登录失败或点「注册」后出现）
     message: null,         // { type: "error" | "ok", text }
     sync: "idle",          // idle | busy | done | error | off
     syncText: "本机保存",
@@ -10081,7 +10380,8 @@
       for (let i = 0; i < localStorage.length; i += 1) {
         const key = localStorage.key(i);
         if (!key) continue;
-        if (key.indexOf(STORAGE_KEY) === 0 || key.indexOf("studyHubMath.v1") === 0) doomed.push(key);
+        if (key.indexOf(STORAGE_KEY) === 0 || key.indexOf("studyHubMath.v1") === 0
+            || key.indexOf(CHINESE_KEY_PREFIX) === 0) doomed.push(key);
       }
       doomed.forEach((key) => localStorage.removeItem(key));
     } catch (error) { /* ignore */ }
@@ -10311,22 +10611,41 @@
     return /^1\d{10}$/.test(value);
   }
 
-  // 登录与注册统一使用邮箱 + 密码
+  // 账号载体自动识别：含 @ 按邮箱，否则按手机号
   function currentIdentifier() {
-    return { kind: "email", value: emailOf($("#authEmail").value), label: "邮箱" };
+    const raw = $("#authId") ? String($("#authId").value || "").trim() : "";
+    if (raw.indexOf("@") !== -1) {
+      return { kind: "email", value: emailOf(raw), label: "邮箱" };
+    }
+    return { kind: "phone", value: phoneOf(raw), label: "手机号" };
   }
 
   function validateIdentifier(id) {
+    const field = $("#authId");
+    const err = $("#authIdError");
+    const bad = (text) => {
+      if (err) err.textContent = text;
+      if (field) field.classList.add("invalid");
+      return false;
+    };
+    if (id.kind === "phone") {
+      if (validPhone(id.value)) return true;
+      return bad("请输入正确的 11 位手机号或邮箱地址");
+    }
     if (validEmail(id.value)) return true;
-    $("#authEmailError").textContent = "请输入正确的邮箱地址";
-    $("#authEmail").classList.add("invalid");
-    return false;
+    return bad("请输入正确的邮箱地址或 11 位手机号");
   }
 
   function pendingMatches(pending, id) {
     if (!pending) return false;
     if (id.kind === "phone") return pending.phone === id.value;
     return pending.email === id.value;
+  }
+
+  // 验证码行跟着当前账号走：已发码的用 challenge 里的渠道，否则看输入框自动识别结果
+  function otpKindNow() {
+    if (authState.pendingOtp) return authState.pendingOtp.phone ? "phone" : "email";
+    return currentIdentifier().kind;
   }
 
   function errorText(error, fallback) {
@@ -10553,6 +10872,7 @@
       verificationId: sent.data.verificationId,
       isExistingUser: sent.data.isExistingUser
     };
+    authState.otpOpen = true;
     setAuthMessage("ok", id.kind === "phone"
       ? "验证码已发送，注意查收短信"
       : "验证码已发送，请查收邮箱（含垃圾箱）");
@@ -10566,8 +10886,7 @@
       setAuthMessage("error", "云服务暂时不可用，本机学习不受影响");
       return;
     }
-    const email = emailOf($("#authEmail").value);
-    const id = { kind: "email", value: email, label: "邮箱" };
+    const id = currentIdentifier();
     if (!validateIdentifier(id)) return;
     const password = $("#authPassword").value;
     if (password.length < 6) {
@@ -10575,33 +10894,55 @@
       $("#authPassword").classList.add("invalid");
       return;
     }
+
+    // 提交前再过一次人机验证（token 单次使用，每次都要重新解）
+    await capMount();
+    const cap = await capConsume("提交");
+    if (!cap.ok) {
+      setAuthMessage("error", cap.error || "请先完成上面的人机验证");
+      return;
+    }
+
     authState.busy = true;
     renderAccountPanel();
     try {
-      if (authState.mode === "login") {
-        const result = await cloud.auth.signInWithPassword({ email, password });
-        if (result.error) {
-          setAuthMessage("error", "邮箱或密码不正确，请检查后重试");
+      const pending = authState.pendingOtp;
+      const code = String($("#authCode").value || "").trim();
+
+      // 已拿到验证码且填了码：走验证码通道 —— 老用户是验证码登录，新用户带密码完成注册
+      if (pending && pendingMatches(pending, id) && code) {
+        const completed = await cloud.auth.verifyOtp({
+          [id.kind]: id.value,
+          verificationId: pending.verificationId,
+          isExistingUser: pending.isExistingUser,
+          token: code,
+          password
+        });
+        if (completed.error) {
+          setAuthMessage("error", errorText(completed.error, "验证码不对或已过期"));
           return;
         }
-        await afterSignedIn(result.data);
+        authState.pendingOtp = null;
+        authState.otpOpen = false;
+        await afterSignedIn(completed.data);
+        toast(pending.isExistingUser ? "登录成功" : "注册成功，开始记录你的学习进度");
         return;
       }
-      const created = await cloud.auth.signUp({ email, password });
-      if (created.error) {
-        setAuthMessage("error", errorText(created.error, "注册失败，请稍后重试"));
+
+      // 统一入口：先按密码登录；失败再展开验证码通道（新用户注册 / 验证码登录）
+      const credentials = id.kind === "phone"
+        ? { phone: id.value, password }
+        : { email: id.value, password };
+      const result = await cloud.auth.signInWithPassword(credentials);
+      if (result.error) {
+        authState.otpOpen = true;
+        setAuthMessage("error", "没登录成功：密码可能不对，或这是新账号。"
+          + "新用户点「获取验证码」完成注册；已注册用户也可以用验证码登录。");
         return;
       }
-      const session = created.data && created.data.session;
-      if (session) {
-        await afterSignedIn(session);
-        toast("注册成功，开始记录你的学习进度");
-      } else {
-        authState.mode = "login";
-        setAuthMessage("ok", "注册申请已提交。请查收邮箱并点击确认链接，然后使用邮箱和密码登录。");
-      }
+      await afterSignedIn(result.data);
     } catch (error) {
-      setAuthMessage("error", errorText(error, "操作失败，请稍后重试"));
+      setAuthMessage("error", errorText(error, "登录失败，请稍后重试"));
     } finally {
       authState.busy = false;
       renderAccountPanel();
@@ -10734,9 +11075,8 @@
     const hadUser = Boolean(authState.user);
     authState.user = null;
     authState.pendingOtp = null;
+    authState.otpOpen = false;
     authState.busy = false;
-    authState.channel = "email";
-    authState.mode = "login";
     authState.sync = "idle";
     authState.syncText = "本机保存";
     authState.message = hadUser ? { type: "ok", text: "已退出登录，进度已保存到云端" } : null;
@@ -10755,20 +11095,12 @@
     });
   }
 
-  function switchAuthMode(mode) {
-    authState.mode = mode;
+  // 「还没有账号？点这里注册」：展开验证码行，引导走验证码注册
+  function openSignup() {
+    authState.otpOpen = true;
     authState.message = null;
     authState.pendingOtp = null;
-    clearAuthFieldErrors(["authCodeError", "authEmailError", "authPasswordError"]);
-    renderAccountPanel();
-  }
-
-  function switchChannel(channel) {
-    if (channel === authState.channel) return;
-    authState.channel = channel;
-    authState.message = null;
-    authState.pendingOtp = null;
-    clearAuthFieldErrors(["authCodeError", "authEmailError", "authPhoneError", "authPasswordError"]);
+    clearAuthFieldErrors(["authCodeError", "authIdError", "authPasswordError"]);
     renderAccountPanel();
   }
 
@@ -10815,7 +11147,7 @@
     if (!signedIn && authState.panelOpen) capMount();
 
     const title = $("#accountPanelTitle");
-    if (title) title.textContent = signedIn ? "学习进度已同步" : "登录学习通";
+    if (title) title.textContent = signedIn ? "学习进度已同步" : "登录知小兜";
     const sub = $("#accountPanelSub");
     if (sub) {
       sub.textContent = signedIn
@@ -10843,22 +11175,33 @@
       return;
     }
 
-    // 未登录：只保留邮箱 + 密码登录 / 注册
-    const isSignup = authState.mode === "signup";
-    $("#authTabLogin").classList.toggle("active", !isSignup);
-    $("#authTabSignup").classList.toggle("active", isSignup);
-    $("#authTabLogin").setAttribute("aria-selected", String(!isSignup));
-    $("#authTabSignup").setAttribute("aria-selected", String(isSignup));
-    $("#authForgotWrap").hidden = isSignup;
+    // 未登录：统一表单 —— 账号（邮箱/手机号自动识别）+ 密码；验证码行按需展开
+    const otpOpen = authState.otpOpen || Boolean(authState.pendingOtp);
+    const otpKind = otpKindNow();
+
+    $("#authCodeRow").hidden = !otpOpen;
+    const signupWrap = $("#authSignupWrap");
+    if (signupWrap) signupWrap.hidden = otpOpen;
+    $("#authForgotWrap").hidden = otpOpen;   // 验证码流程里不需要找回密码
+    $("#authCodeLabel").textContent = otpKind === "phone" ? "短信验证码" : "邮箱验证码";
+    $("#authCode").placeholder = otpKind === "phone" ? "短信中的 6 位数字" : "6 位数字";
     $("#authSubmit").textContent = authState.busy
-      ? (isSignup ? "注册中…" : "登录中…")
-      : (isSignup ? "注册" : "登录");
+      ? "提交中…"
+      : (otpOpen ? "验证并登录" : "登录");
     $("#authSubmit").disabled = authState.busy;
-    $("#authPassword").setAttribute("autocomplete", isSignup ? "new-password" : "current-password");
+    $("#authPassword").setAttribute("autocomplete", otpOpen ? "new-password" : "current-password");
+
     const hint = $("#authHint");
-    if (hint) hint.textContent = isSignup
-      ? "填写邮箱和密码即可注册。若系统要求邮箱确认，请点击收到的确认链接。"
-      : "填写邮箱和密码即可登录。还没有账号？点击上方「注册」。";
+    if (hint) {
+      hint.textContent = otpOpen
+        ? "新用户：点「获取验证码」，收到后填入验证码再提交完成注册；已注册用户输错密码也可以用验证码登录。"
+        : "输入邮箱或手机号 + 密码即可登录。还没有账号？点下方「点这里注册」。";
+    }
+
+    const wechatBtn = $("#authWechat");
+    if (wechatBtn) wechatBtn.disabled = authState.busy;
+    const wbBtn = $("#authWorkbuddy");
+    if (wbBtn) wbBtn.disabled = authState.busy;
 
     const msg = $("#authMessage");
     if (msg) {
@@ -10871,12 +11214,9 @@
 
   function openAccountPanel(open) {
     authState.panelOpen = open === undefined ? !authState.panelOpen : Boolean(open);
-    if (authState.panelOpen && !authState.user && authState.mode === "signup") {
-      authState.message = null;
-    }
     renderAccountPanel();
     if (authState.panelOpen && !authState.user) {
-      const field = $("#authEmail");
+      const field = $("#authId");
       if (field && !field.value) setTimeout(() => field.focus(), 30);
     }
   }
@@ -10912,13 +11252,12 @@
   async function boot() {
     // 每日目标由设置页决定，启动时先按存档里的偏好把 GOAL 摆正
     GOAL = prefs().dailyGoal;
-    // 调试入口：?_panel=phone 直接打开账号面板并切到手机渠道（也方便自动化截图）
+    // 调试入口：?_panel=signup 直接打开账号面板并展开验证码行（也方便自动化截图）
     try {
       const debugPanel = new URLSearchParams(location.search).get("_panel");
       if (debugPanel) {
         authState.panelOpen = true;
-        if (debugPanel === "phone") authState.channel = "phone";
-        if (debugPanel === "signup") authState.mode = "signup";
+        if (debugPanel === "signup") authState.otpOpen = true;
       }
     } catch (_) {}
     ensureDaily();
@@ -11017,8 +11356,7 @@
       cloudReady: () => authAvailable(),
       getAuth: () => ({
         user: authState.user,
-        mode: authState.mode,
-        channel: authState.channel,
+        otpOpen: authState.otpOpen,
         sync: authState.sync,
         syncText: authState.syncText,
         panelOpen: authState.panelOpen,
@@ -11028,8 +11366,8 @@
         message: authState.message
       }),
       openAccountPanel,
-      switchAuthMode,
-      switchChannel,
+      openSignup,
+      currentIdentifier,
       startOAuth,
       oauthErrorText,
       handleOAuthCallback,
@@ -11140,6 +11478,7 @@
         right: paperSession.right,
         wrong: paperSession.wrong,
         withAnswer: paperSession.withAnswer,
+        assignment: paperSession.assignment ? { ...paperSession.assignment } : null,
         sections: paperSession.sections.map((section) => ({
           title: section.title,
           items: section.items.map((item) => ({ ...item, images: undefined }))

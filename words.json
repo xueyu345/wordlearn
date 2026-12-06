@@ -121,6 +121,28 @@
           "Module 6 Feelings"
         ]
       }
+    },
+    {
+      "id": "shjox",
+      "name": "沪教牛津版 · 五年级上册",
+      "short": "沪教牛津",
+      "note": "上海教育出版社《英语（沪教牛津版）》五年级上册（2026 秋季学期用书），共 8 个单元，词汇取自课本书末 Word list（粗体为核心词汇，加 * 者为 2022 年版课标二级词）",
+      "editions": [
+        5
+      ],
+      "color": "#8B5CF6",
+      "outline": {
+        "5": [
+          "Unit 1 What do you do at the weekend?",
+          "Unit 2 How do we stay healthy?",
+          "Unit 3 What do you know about different countries?",
+          "Unit 4 What's interesting about holidays?",
+          "Unit 5 What are living things?",
+          "Unit 6 Why should we take care of the Earth?",
+          "Unit 7 How do we celebrate festivals?",
+          "Unit 8 How does music make us feel?"
+        ]
+      }
     }
   ],
   "units": [
@@ -2831,6 +2853,27 @@
           "emoji": "🤝",
           "en": "Let's work together.",
           "cn": "我们一起努力吧。"
+        }
+      ]
+    },
+    {
+      "book": "general",
+      "grade": 6,
+      "id": "g6-advanced",
+      "name": "进阶词汇",
+      "en": "Advanced Words",
+      "emoji": "📚",
+      "color": "#F45D9E",
+      "soft": "#FFEAF5",
+      "desc": "更高级的英语词汇",
+      "words": [
+        {
+          "w": "abandon",
+          "ipa": "/əˈbændən/",
+          "zh": "放弃；抛弃",
+          "emoji": "🚫",
+          "en": "He had to abandon his car in the snow.",
+          "cn": "他不得不把车丢弃在雪地里。"
         }
       ]
     },
@@ -6231,6 +6274,1102 @@
           "emoji": "💪",
           "en": "Cheer up! It'll be fine.",
           "cn": "振作起来！会好的。"
+        }
+      ]
+    },
+    {
+      "book": "shjox",
+      "grade": 5,
+      "id": "shjox-5-weekend",
+      "name": "周末安排",
+      "en": "Unit 1 What do you do at the weekend?",
+      "emoji": "⛺",
+      "color": "#F59E0B",
+      "soft": "#FEF3E2",
+      "desc": "慢跑、野餐、做家务，我的周末计划",
+      "words": [
+        {
+          "w": "go jogging",
+          "ipa": "",
+          "zh": "去慢跑",
+          "emoji": "🏃",
+          "en": "I often go jogging in the park.",
+          "cn": "我经常在公园里慢跑。"
+        },
+        {
+          "w": "go fishing",
+          "ipa": "",
+          "zh": "去钓鱼",
+          "emoji": "🎣",
+          "en": "Dad and I go fishing on Sundays.",
+          "cn": "我和爸爸周日去钓鱼。"
+        },
+        {
+          "w": "do chores",
+          "ipa": "",
+          "zh": "做家务",
+          "emoji": "🏠",
+          "en": "I do chores at home to help Mum.",
+          "cn": "我在家帮妈妈做家务。"
+        },
+        {
+          "w": "watch TV",
+          "ipa": "",
+          "zh": "看电视",
+          "emoji": "📺",
+          "en": "We watch TV together after dinner.",
+          "cn": "晚饭后我们一起看电视。"
+        },
+        {
+          "w": "play with friends",
+          "ipa": "",
+          "zh": "和朋友一起玩",
+          "emoji": "🤝",
+          "en": "I like to play with friends after school.",
+          "cn": "放学后我喜欢和朋友们一起玩。"
+        },
+        {
+          "w": "have a picnic",
+          "ipa": "",
+          "zh": "野餐",
+          "emoji": "🧺",
+          "en": "We have a picnic in the park on Sunday.",
+          "cn": "周日我们在公园野餐。"
+        },
+        {
+          "w": "busy",
+          "ipa": "/ˈbɪzi/",
+          "zh": "忙碌的",
+          "emoji": "💼",
+          "en": "Mum is busy on weekdays.",
+          "cn": "妈妈工作日很忙。"
+        },
+        {
+          "w": "weekend",
+          "ipa": "/ˌwiːkˈend/",
+          "zh": "周末",
+          "emoji": "📅",
+          "en": "What do you do at the weekend?",
+          "cn": "你周末做什么？"
+        },
+        {
+          "w": "plan",
+          "ipa": "/plæn/",
+          "zh": "计划",
+          "emoji": "📝",
+          "en": "I make a plan for my weekend.",
+          "cn": "我为周末做了个计划。"
+        },
+        {
+          "w": "early",
+          "ipa": "/ˈɜːli/",
+          "zh": "早的",
+          "emoji": "🌅",
+          "en": "I get up early on Saturday.",
+          "cn": "周六我起得很早。"
+        },
+        {
+          "w": "catch",
+          "ipa": "/kætʃ/",
+          "zh": "抓住",
+          "emoji": "🧤",
+          "en": "Can you catch the ball?",
+          "cn": "你能接住球吗？"
+        },
+        {
+          "w": "any",
+          "ipa": "/ˈeni/",
+          "zh": "任何",
+          "emoji": "❔",
+          "en": "Do you have any plans for Sunday?",
+          "cn": "你周日有什么计划吗？"
+        },
+        {
+          "w": "robot",
+          "ipa": "/ˈrəʊbɒt/",
+          "zh": "机器人",
+          "emoji": "🤖",
+          "en": "The robot can clean the room.",
+          "cn": "机器人会打扫房间。"
+        },
+        {
+          "w": "sock",
+          "ipa": "/sɒk/",
+          "zh": "袜子",
+          "emoji": "🧦",
+          "en": "There are two socks under the bed.",
+          "cn": "床底下有两只袜子。"
+        },
+        {
+          "w": "sweep",
+          "ipa": "/swiːp/",
+          "zh": "打扫；清扫",
+          "emoji": "🧹",
+          "en": "I sweep the floor every day.",
+          "cn": "我每天扫地。"
+        },
+        {
+          "w": "warm up",
+          "ipa": "",
+          "zh": "热身",
+          "emoji": "🤸",
+          "en": "Let's warm up before we run.",
+          "cn": "跑步前我们先热热身。"
+        },
+        {
+          "w": "more than",
+          "ipa": "",
+          "zh": "超过；比……更……",
+          "emoji": "⚖️",
+          "en": "I have more than ten books.",
+          "cn": "我有十多本书。"
+        }
+      ]
+    },
+    {
+      "book": "shjox",
+      "grade": 5,
+      "id": "shjox-5-healthy",
+      "name": "健康生活",
+      "en": "Unit 2 How do we stay healthy?",
+      "emoji": "🥗",
+      "color": "#10B981",
+      "soft": "#E7F8F0",
+      "desc": "好习惯让我们强壮又健康",
+      "words": [
+        {
+          "w": "do exercise",
+          "ipa": "",
+          "zh": "做运动",
+          "emoji": "🏃‍♀️",
+          "en": "We do exercise every morning.",
+          "cn": "我们每天早上做运动。"
+        },
+        {
+          "w": "eat healthy food",
+          "ipa": "",
+          "zh": "吃健康的食物",
+          "emoji": "🥗",
+          "en": "Eat healthy food and you will be strong.",
+          "cn": "吃健康的食物，你会变得强壮。"
+        },
+        {
+          "w": "drink a lot of water",
+          "ipa": "",
+          "zh": "多喝水",
+          "emoji": "💧",
+          "en": "Drink a lot of water in summer.",
+          "cn": "夏天要多喝水。"
+        },
+        {
+          "w": "get enough sleep",
+          "ipa": "",
+          "zh": "保证充足的睡眠",
+          "emoji": "😴",
+          "en": "Children need to get enough sleep.",
+          "cn": "孩子需要保证充足的睡眠。"
+        },
+        {
+          "w": "strong",
+          "ipa": "/strɒŋ/",
+          "zh": "强壮的",
+          "emoji": "💪",
+          "en": "My brother is tall and strong.",
+          "cn": "我哥哥又高又壮。"
+        },
+        {
+          "w": "poster",
+          "ipa": "/ˈpəʊstə/",
+          "zh": "海报",
+          "emoji": "🖼️",
+          "en": "I make a poster about healthy habits.",
+          "cn": "我做了一张关于健康习惯的海报。"
+        },
+        {
+          "w": "about",
+          "ipa": "/əˈbaʊt/",
+          "zh": "关于",
+          "emoji": "💭",
+          "en": "This book is about animals.",
+          "cn": "这本书是关于动物的。"
+        },
+        {
+          "w": "habit",
+          "ipa": "/ˈhæbɪt/",
+          "zh": "习惯",
+          "emoji": "🔁",
+          "en": "A good habit makes you healthy.",
+          "cn": "好习惯让你健康。"
+        },
+        {
+          "w": "junk food",
+          "ipa": "",
+          "zh": "垃圾食品",
+          "emoji": "🍔",
+          "en": "Too much junk food is bad for you.",
+          "cn": "太多垃圾食品对身体不好。"
+        },
+        {
+          "w": "must",
+          "ipa": "/mʌst/",
+          "zh": "必须",
+          "emoji": "❗",
+          "en": "You must wash your hands before dinner.",
+          "cn": "晚饭前你必须洗手。"
+        },
+        {
+          "w": "less",
+          "ipa": "/les/",
+          "zh": "更少的",
+          "emoji": "🔻",
+          "en": "Eat less junk food, please.",
+          "cn": "请少吃垃圾食品。"
+        },
+        {
+          "w": "hard",
+          "ipa": "/hɑːd/",
+          "zh": "难的",
+          "emoji": "🧩",
+          "en": "This question is hard, but I can try.",
+          "cn": "这道题很难，但我可以试试。"
+        },
+        {
+          "w": "try",
+          "ipa": "/traɪ/",
+          "zh": "尝试",
+          "emoji": "🎯",
+          "en": "Let me try again.",
+          "cn": "让我再试一次。"
+        },
+        {
+          "w": "lie",
+          "ipa": "/laɪ/",
+          "zh": "躺",
+          "emoji": "🛌",
+          "en": "Don't lie in bed all day.",
+          "cn": "不要整天躺在床上。"
+        },
+        {
+          "w": "ill",
+          "ipa": "/ɪl/",
+          "zh": "生病的",
+          "emoji": "🤒",
+          "en": "He is ill, so he stays at home.",
+          "cn": "他生病了，所以待在家里。"
+        },
+        {
+          "w": "a glass of",
+          "ipa": "",
+          "zh": "一杯",
+          "emoji": "🥛",
+          "en": "I drink a glass of milk every morning.",
+          "cn": "我每天早上喝一杯牛奶。"
+        },
+        {
+          "w": "Me too",
+          "ipa": "",
+          "zh": "我也是。",
+          "emoji": "👍",
+          "en": "I like swimming. Me too!",
+          "cn": "我喜欢游泳。——我也是！"
+        }
+      ]
+    },
+    {
+      "book": "shjox",
+      "grade": 5,
+      "id": "shjox-5-countries",
+      "name": "世界各地",
+      "en": "Unit 3 What do you know about different countries?",
+      "emoji": "🌍",
+      "color": "#3B82F6",
+      "soft": "#E8F1FF",
+      "desc": "认识方向与国家，环游世界",
+      "words": [
+        {
+          "w": "north",
+          "ipa": "/nɔːθ/",
+          "zh": "北方",
+          "emoji": "⬆️",
+          "en": "Beijing is in the north of China.",
+          "cn": "北京在中国的北方。"
+        },
+        {
+          "w": "south",
+          "ipa": "/saʊθ/",
+          "zh": "南方",
+          "emoji": "⬇️",
+          "en": "Guangzhou is in the south of China.",
+          "cn": "广州在中国的南方。"
+        },
+        {
+          "w": "east",
+          "ipa": "/iːst/",
+          "zh": "东方",
+          "emoji": "➡️",
+          "en": "The sun rises in the east.",
+          "cn": "太阳从东方升起。"
+        },
+        {
+          "w": "west",
+          "ipa": "/west/",
+          "zh": "西方",
+          "emoji": "⬅️",
+          "en": "The sun goes down in the west.",
+          "cn": "太阳在西方落下。"
+        },
+        {
+          "w": "capital",
+          "ipa": "/ˈkæpɪtl/",
+          "zh": "首都",
+          "emoji": "🏰",
+          "en": "Beijing is the capital of China.",
+          "cn": "北京是中国的首都。"
+        },
+        {
+          "w": "museum",
+          "ipa": "/mjuˈziəm/",
+          "zh": "博物馆",
+          "emoji": "🏛️",
+          "en": "We visit the museum on Sunday.",
+          "cn": "我们周日参观博物馆。"
+        },
+        {
+          "w": "palace",
+          "ipa": "/ˈpæləs/",
+          "zh": "王宫；宫殿",
+          "emoji": "🏯",
+          "en": "The palace is very old and beautiful.",
+          "cn": "这座王宫古老而美丽。"
+        },
+        {
+          "w": "tourist",
+          "ipa": "/ˈtʊərɪst/",
+          "zh": "游客",
+          "emoji": "🧳",
+          "en": "Many tourists visit Venice every year.",
+          "cn": "每年许多游客参观威尼斯。"
+        },
+        {
+          "w": "visit",
+          "ipa": "/ˈvɪzɪt/",
+          "zh": "参观；拜访",
+          "emoji": "🚶",
+          "en": "I visit my grandma at the weekend.",
+          "cn": "我周末去看望奶奶。"
+        },
+        {
+          "w": "northwest",
+          "ipa": "/ˌnɔːθˈwest/",
+          "zh": "西北",
+          "emoji": "↗️",
+          "en": "Xinjiang is in the northwest of China.",
+          "cn": "新疆在中国的西北。"
+        },
+        {
+          "w": "across",
+          "ipa": "/əˈkrɒs/",
+          "zh": "穿过",
+          "emoji": "🌉",
+          "en": "Walk across the street and you will see it.",
+          "cn": "穿过马路你就能看到它。"
+        },
+        {
+          "w": "fish and chips",
+          "ipa": "",
+          "zh": "炸鱼薯条",
+          "emoji": "🍟",
+          "en": "Fish and chips is popular in the UK.",
+          "cn": "炸鱼薯条在英国很受欢迎。"
+        },
+        {
+          "w": "popular",
+          "ipa": "/ˈpɒpjələ(r)/",
+          "zh": "流行的；受欢迎的",
+          "emoji": "⭐",
+          "en": "This song is very popular.",
+          "cn": "这首歌非常流行。"
+        },
+        {
+          "w": "wine",
+          "ipa": "/waɪn/",
+          "zh": "葡萄酒",
+          "emoji": "🍷",
+          "en": "This bottle of wine is from France.",
+          "cn": "这瓶葡萄酒来自法国。"
+        },
+        {
+          "w": "on foot",
+          "ipa": "",
+          "zh": "步行",
+          "emoji": "🥾",
+          "en": "I go to school on foot.",
+          "cn": "我步行上学。"
+        }
+      ]
+    },
+    {
+      "book": "shjox",
+      "grade": 5,
+      "id": "shjox-5-holidays",
+      "name": "精彩假期",
+      "en": "Unit 4 What's interesting about holidays?",
+      "emoji": "🏔️",
+      "color": "#F97316",
+      "soft": "#FFF0E3",
+      "desc": "山洞瀑布高铁游，假期计划真有趣",
+      "words": [
+        {
+          "w": "mountain",
+          "ipa": "/ˈmaʊntən/",
+          "zh": "山",
+          "emoji": "⛰️",
+          "en": "The mountains are tall and beautiful.",
+          "cn": "群山高大而美丽。"
+        },
+        {
+          "w": "cave",
+          "ipa": "/keɪv/",
+          "zh": "洞穴",
+          "emoji": "🕳️",
+          "en": "We see a cave in the mountain.",
+          "cn": "我们在山里看到一个洞穴。"
+        },
+        {
+          "w": "waterfall",
+          "ipa": "/ˈwɔːtəfɔːl/",
+          "zh": "瀑布",
+          "emoji": "💦",
+          "en": "The waterfall is really amazing.",
+          "cn": "这瀑布真的很壮观。"
+        },
+        {
+          "w": "hotel",
+          "ipa": "/həʊˈtel/",
+          "zh": "酒店",
+          "emoji": "🏨",
+          "en": "We stay in a small hotel near the lake.",
+          "cn": "我们住在湖边的一家小旅馆。"
+        },
+        {
+          "w": "holiday",
+          "ipa": "/ˈhɒlədeɪ/",
+          "zh": "假期",
+          "emoji": "🏖️",
+          "en": "Where will you go on holiday?",
+          "cn": "你假期要去哪里？"
+        },
+        {
+          "w": "will",
+          "ipa": "/wɪl/",
+          "zh": "将；将要",
+          "emoji": "🕰️",
+          "en": "I will visit Xi'an this summer.",
+          "cn": "今年夏天我要去西安。"
+        },
+        {
+          "w": "soon",
+          "ipa": "/suːn/",
+          "zh": "很快；马上",
+          "emoji": "⏩",
+          "en": "The bus will come soon.",
+          "cn": "公交车很快就来了。"
+        },
+        {
+          "w": "shall",
+          "ipa": "/ʃæl/",
+          "zh": "（表示将来的可能性）将",
+          "emoji": "🔮",
+          "en": "Shall we go by train?",
+          "cn": "我们坐火车去好吗？"
+        },
+        {
+          "w": "high-speed train",
+          "ipa": "",
+          "zh": "高铁",
+          "emoji": "🚄",
+          "en": "We take the high-speed train to Beijing.",
+          "cn": "我们坐高铁去北京。"
+        },
+        {
+          "w": "explore",
+          "ipa": "/ɪkˈsplɔː(r)/",
+          "zh": "探索",
+          "emoji": "🔍",
+          "en": "Let's explore the old town.",
+          "cn": "我们去探索这座古镇吧。"
+        },
+        {
+          "w": "pagoda",
+          "ipa": "/pəˈɡəʊdə/",
+          "zh": "塔",
+          "emoji": "🗼",
+          "en": "The pagoda stands on the hill.",
+          "cn": "宝塔矗立在山上。"
+        },
+        {
+          "w": "stay",
+          "ipa": "/steɪ/",
+          "zh": "待；暂住",
+          "emoji": "🛏️",
+          "en": "We will stay there for three days.",
+          "cn": "我们将在那里待三天。"
+        },
+        {
+          "w": "cave house",
+          "ipa": "",
+          "zh": "窑洞",
+          "emoji": "🏠",
+          "en": "People lived in cave houses long ago.",
+          "cn": "很久以前人们住在窑洞里。"
+        },
+        {
+          "w": "famous",
+          "ipa": "/ˈfeɪməs/",
+          "zh": "著名的",
+          "emoji": "🌟",
+          "en": "The Great Wall is famous all over the world.",
+          "cn": "长城闻名于世界各地。"
+        },
+        {
+          "w": "deep-fried cake",
+          "ipa": "",
+          "zh": "油炸糕",
+          "emoji": "🍩",
+          "en": "This deep-fried cake is a famous food in Yan'an.",
+          "cn": "这种油炸糕是延安的著名美食。"
+        },
+        {
+          "w": "wonderful",
+          "ipa": "/ˈwʌndəfl/",
+          "zh": "令人惊奇的；令人赞叹的",
+          "emoji": "🤩",
+          "en": "What a wonderful trip!",
+          "cn": "多么美妙的旅程啊！"
+        },
+        {
+          "w": "view",
+          "ipa": "/vjuː/",
+          "zh": "景色；风景",
+          "emoji": "🏞️",
+          "en": "The view from the top is great.",
+          "cn": "山顶的景色很棒。"
+        },
+        {
+          "w": "It sounds great.",
+          "ipa": "",
+          "zh": "听起来很棒。",
+          "emoji": "👌",
+          "en": "We can visit the museum. It sounds great!",
+          "cn": "我们可以去参观博物馆。——听起来很棒！"
+        },
+        {
+          "w": "I can't wait to go!",
+          "ipa": "",
+          "zh": "我等不及要去了！",
+          "emoji": "🚀",
+          "en": "The holiday is next week. I can't wait to go!",
+          "cn": "假期就在下周，我等不及要去了！"
+        }
+      ]
+    },
+    {
+      "book": "shjox",
+      "grade": 5,
+      "id": "shjox-5-living",
+      "name": "生物与非生物",
+      "en": "Unit 5 What are living things?",
+      "emoji": "🌱",
+      "color": "#14B8A6",
+      "soft": "#E6FAF7",
+      "desc": "谁会生长、会变化、需要空气",
+      "words": [
+        {
+          "w": "get sunlight",
+          "ipa": "",
+          "zh": "获取阳光",
+          "emoji": "☀️",
+          "en": "Plants get sunlight every day.",
+          "cn": "植物每天获取阳光。"
+        },
+        {
+          "w": "get food and water",
+          "ipa": "",
+          "zh": "获取食物和水",
+          "emoji": "🥣",
+          "en": "Animals get food and water from nature.",
+          "cn": "动物从大自然获取食物和水。"
+        },
+        {
+          "w": "grow",
+          "ipa": "/ɡrəʊ/",
+          "zh": "生长",
+          "emoji": "🌱",
+          "en": "Plants grow fast in spring.",
+          "cn": "植物在春天长得很快。"
+        },
+        {
+          "w": "change",
+          "ipa": "/tʃeɪndʒ/",
+          "zh": "变化",
+          "emoji": "🔄",
+          "en": "Living things can change.",
+          "cn": "有生命的东西会变化。"
+        },
+        {
+          "w": "move",
+          "ipa": "/muːv/",
+          "zh": "移动",
+          "emoji": "➡️",
+          "en": "Robots can move, but they are not living.",
+          "cn": "机器人会移动，但它们没有生命。"
+        },
+        {
+          "w": "living",
+          "ipa": "/ˈlɪvɪŋ/",
+          "zh": "有生命的",
+          "emoji": "🌿",
+          "en": "A dog is a living thing.",
+          "cn": "狗是有生命的。"
+        },
+        {
+          "w": "non-living",
+          "ipa": "",
+          "zh": "无生命的",
+          "emoji": "🪨",
+          "en": "A rock is a non-living thing.",
+          "cn": "石头是无生命的。"
+        },
+        {
+          "w": "thing",
+          "ipa": "/θɪŋ/",
+          "zh": "东西",
+          "emoji": "📦",
+          "en": "What things can you see in the park?",
+          "cn": "在公园里你能看到哪些东西？"
+        },
+        {
+          "w": "air",
+          "ipa": "/eə(r)/",
+          "zh": "空气",
+          "emoji": "🌬️",
+          "en": "All living things need air and water.",
+          "cn": "所有生物都需要空气和水。"
+        },
+        {
+          "w": "by themselves",
+          "ipa": "",
+          "zh": "独自地；无需外力地",
+          "emoji": "🧍",
+          "en": "Plants can grow by themselves.",
+          "cn": "植物能自己生长。"
+        },
+        {
+          "w": "important",
+          "ipa": "/ɪmˈpɔːtnt/",
+          "zh": "重要的",
+          "emoji": "📌",
+          "en": "Water is important to all living things.",
+          "cn": "水对所有生物都很重要。"
+        },
+        {
+          "w": "by itself",
+          "ipa": "",
+          "zh": "独自地；无需外力地",
+          "emoji": "⚙️",
+          "en": "The robot can clean the room by itself.",
+          "cn": "机器人能自己打扫房间。"
+        },
+        {
+          "w": "look around",
+          "ipa": "",
+          "zh": "环顾",
+          "emoji": "👀",
+          "en": "Look around and find living things.",
+          "cn": "环顾四周，找找有生命的东西。"
+        }
+      ]
+    },
+    {
+      "book": "shjox",
+      "grade": 5,
+      "id": "shjox-5-earth",
+      "name": "守护地球",
+      "en": "Unit 6 Why should we take care of the Earth?",
+      "emoji": "♻️",
+      "color": "#0EA5E9",
+      "soft": "#E6F6FE",
+      "desc": "回收与减少，爱护自然资源",
+      "words": [
+        {
+          "w": "smoke",
+          "ipa": "/sməʊk/",
+          "zh": "烟",
+          "emoji": "💨",
+          "en": "Smoke from factories makes the air dirty.",
+          "cn": "工厂的烟让空气变脏。"
+        },
+        {
+          "w": "dirty",
+          "ipa": "/ˈdɜːti/",
+          "zh": "脏的",
+          "emoji": "🦠",
+          "en": "The river is dirty, so fish can't live in it.",
+          "cn": "这条河很脏，鱼没法在里面生活。"
+        },
+        {
+          "w": "rubbish",
+          "ipa": "/ˈrʌbɪʃ/",
+          "zh": "垃圾",
+          "emoji": "🗑️",
+          "en": "Please put the rubbish in the bin.",
+          "cn": "请把垃圾放进垃圾桶。"
+        },
+        {
+          "w": "recycle",
+          "ipa": "/ˌriːˈsaɪkl/",
+          "zh": "回收利用",
+          "emoji": "♻️",
+          "en": "We recycle paper and bottles.",
+          "cn": "我们回收纸张和瓶子。"
+        },
+        {
+          "w": "reduce",
+          "ipa": "/rɪˈdjuːs/",
+          "zh": "减少",
+          "emoji": "📉",
+          "en": "We should reduce the use of plastic bags.",
+          "cn": "我们应该减少使用塑料袋。"
+        },
+        {
+          "w": "natural resources",
+          "ipa": "",
+          "zh": "自然资源",
+          "emoji": "🌏",
+          "en": "Water, wood and land are natural resources.",
+          "cn": "水、木材和土地都是自然资源。"
+        },
+        {
+          "w": "call",
+          "ipa": "/kɔːl/",
+          "zh": "把……叫做",
+          "emoji": "📞",
+          "en": "We call water, wood and land natural resources.",
+          "cn": "我们把水、木材和土地叫做自然资源。"
+        },
+        {
+          "w": "wood",
+          "ipa": "/wʊd/",
+          "zh": "木材",
+          "emoji": "🪵",
+          "en": "We make paper from wood.",
+          "cn": "我们用木材造纸。"
+        },
+        {
+          "w": "land",
+          "ipa": "/lænd/",
+          "zh": "土地",
+          "emoji": "🗺️",
+          "en": "Plants grow on the land.",
+          "cn": "植物生长在土地上。"
+        },
+        {
+          "w": "why",
+          "ipa": "/waɪ/",
+          "zh": "为什么",
+          "emoji": "🤔",
+          "en": "Why should we save water?",
+          "cn": "我们为什么要节约用水？"
+        },
+        {
+          "w": "clean",
+          "ipa": "/kliːn/",
+          "zh": "干净的",
+          "emoji": "🧼",
+          "en": "Keep the park clean.",
+          "cn": "保持公园干净。"
+        },
+        {
+          "w": "hurt",
+          "ipa": "/hɜːt/",
+          "zh": "伤害",
+          "emoji": "🤕",
+          "en": "Rubbish in the sea can hurt sea animals.",
+          "cn": "海里的垃圾会伤害海洋动物。"
+        },
+        {
+          "w": "factory",
+          "ipa": "/ˈfæktəri/",
+          "zh": "工厂",
+          "emoji": "🏭",
+          "en": "There is a big factory near the river.",
+          "cn": "河边有一家大工厂。"
+        },
+        {
+          "w": "near",
+          "ipa": "/nɪə(r)/",
+          "zh": "在……附近",
+          "emoji": "📍",
+          "en": "I live near my school.",
+          "cn": "我住在学校附近。"
+        },
+        {
+          "w": "those",
+          "ipa": "/ðəʊz/",
+          "zh": "那些",
+          "emoji": "👉",
+          "en": "Those trees are very old.",
+          "cn": "那些树非常古老。"
+        },
+        {
+          "w": "turn off",
+          "ipa": "",
+          "zh": "关掉",
+          "emoji": "🔌",
+          "en": "Turn off the lights when you leave.",
+          "cn": "离开时关掉灯。"
+        }
+      ]
+    },
+    {
+      "book": "shjox",
+      "grade": 5,
+      "id": "shjox-5-festivals",
+      "name": "欢度节日",
+      "en": "Unit 7 How do we celebrate festivals?",
+      "emoji": "🏮",
+      "color": "#EF4444",
+      "soft": "#FEECEC",
+      "desc": "春节元宵端午中秋，一起庆祝",
+      "words": [
+        {
+          "w": "aunt",
+          "ipa": "/ɑːnt/",
+          "zh": "阿姨；姑母；姨母；伯母；舅母；婶母",
+          "emoji": "👩",
+          "en": "My aunt lives in Shanghai.",
+          "cn": "我阿姨住在上海。"
+        },
+        {
+          "w": "uncle",
+          "ipa": "/ˈʌŋkl/",
+          "zh": "舅父；叔父；伯父；姑父；姨父",
+          "emoji": "👨",
+          "en": "My uncle makes jiaozi very well.",
+          "cn": "我叔叔包饺子包得很好。"
+        },
+        {
+          "w": "together",
+          "ipa": "/təˈɡeðə(r)/",
+          "zh": "一起",
+          "emoji": "🧑‍🤝‍🧑",
+          "en": "We celebrate the Spring Festival together.",
+          "cn": "我们一起庆祝春节。"
+        },
+        {
+          "w": "celebrate",
+          "ipa": "/ˈselɪbreɪt/",
+          "zh": "庆祝",
+          "emoji": "🎉",
+          "en": "How do you celebrate your birthday?",
+          "cn": "你怎么庆祝生日？"
+        },
+        {
+          "w": "main",
+          "ipa": "/meɪn/",
+          "zh": "主要的",
+          "emoji": "🔑",
+          "en": "Jiaozi is the main food of the Spring Festival in the north.",
+          "cn": "在北方，饺子是春节的主要食物。"
+        },
+        {
+          "w": "eve",
+          "ipa": "/iːv/",
+          "zh": "前夕",
+          "emoji": "🌙",
+          "en": "On New Year's Eve, our family gets together.",
+          "cn": "除夕那天，我们全家团聚。"
+        },
+        {
+          "w": "stocking",
+          "ipa": "/ˈstɒkɪŋ/",
+          "zh": "长筒袜",
+          "emoji": "🎄",
+          "en": "Children hang up stockings on Christmas Eve.",
+          "cn": "孩子们在平安夜挂起长筒袜。"
+        },
+        {
+          "w": "visit relatives",
+          "ipa": "",
+          "zh": "拜访亲戚；探亲",
+          "emoji": "👨‍👩‍👧‍👦",
+          "en": "We visit relatives during the Spring Festival.",
+          "cn": "春节期间我们拜访亲戚。"
+        },
+        {
+          "w": "eat mooncakes",
+          "ipa": "",
+          "zh": "吃月饼",
+          "emoji": "🥮",
+          "en": "We eat mooncakes at the Mid-Autumn Festival.",
+          "cn": "中秋节我们吃月饼。"
+        },
+        {
+          "w": "have a dragon boat race",
+          "ipa": "",
+          "zh": "进行龙舟比赛",
+          "emoji": "🚣",
+          "en": "People have a dragon boat race at the Dragon Boat Festival.",
+          "cn": "人们在端午节进行龙舟比赛。"
+        },
+        {
+          "w": "watch lanterns",
+          "ipa": "",
+          "zh": "赏花灯",
+          "emoji": "🏮",
+          "en": "We watch lanterns at the Lantern Festival.",
+          "cn": "元宵节我们赏花灯。"
+        },
+        {
+          "w": "next month",
+          "ipa": "",
+          "zh": "下个月",
+          "emoji": "📆",
+          "en": "The Spring Festival is next month.",
+          "cn": "下个月就是春节了。"
+        },
+        {
+          "w": "make jiaozi",
+          "ipa": "",
+          "zh": "包饺子",
+          "emoji": "🥟",
+          "en": "Our family makes jiaozi on New Year's Eve.",
+          "cn": "除夕我们全家包饺子。"
+        },
+        {
+          "w": "watch a lion dance",
+          "ipa": "",
+          "zh": "观看舞狮表演",
+          "emoji": "🦁",
+          "en": "We watch a lion dance in the street.",
+          "cn": "我们在街上观看舞狮表演。"
+        },
+        {
+          "w": "have a big meal",
+          "ipa": "",
+          "zh": "吃大餐",
+          "emoji": "🍽️",
+          "en": "We have a big meal on New Year's Eve.",
+          "cn": "除夕我们吃一顿大餐。"
+        },
+        {
+          "w": "put up",
+          "ipa": "",
+          "zh": "搭建；张贴；挂起",
+          "emoji": "🔨",
+          "en": "We put up red lanterns for the festival.",
+          "cn": "我们为节日挂起红灯笼。"
+        }
+      ]
+    },
+    {
+      "book": "shjox",
+      "grade": 5,
+      "id": "shjox-5-music",
+      "name": "音乐与心情",
+      "en": "Unit 8 How does music make us feel?",
+      "emoji": "🎵",
+      "color": "#A855F7",
+      "soft": "#F6EBFF",
+      "desc": "快歌慢歌，音乐让心情起舞",
+      "words": [
+        {
+          "w": "fast",
+          "ipa": "/fɑːst/",
+          "zh": "快的",
+          "emoji": "⚡",
+          "en": "This music is fast and exciting.",
+          "cn": "这首音乐节奏快，令人兴奋。"
+        },
+        {
+          "w": "slow",
+          "ipa": "/sləʊ/",
+          "zh": "慢的",
+          "emoji": "🐢",
+          "en": "Slow music helps me relax.",
+          "cn": "缓慢的音乐帮我放松。"
+        },
+        {
+          "w": "excited",
+          "ipa": "/ɪkˈsaɪtɪd/",
+          "zh": "兴奋的",
+          "emoji": "🥳",
+          "en": "I feel excited before the trip.",
+          "cn": "旅行前我感到兴奋。"
+        },
+        {
+          "w": "unhappy",
+          "ipa": "/ʌnˈhæpi/",
+          "zh": "不开心的",
+          "emoji": "😢",
+          "en": "Sad music can make people unhappy.",
+          "cn": "悲伤的音乐会让人不开心。"
+        },
+        {
+          "w": "feel",
+          "ipa": "/fiːl/",
+          "zh": "觉得；感到",
+          "emoji": "💗",
+          "en": "How do you feel about the song?",
+          "cn": "你觉得这首歌怎么样？"
+        },
+        {
+          "w": "feeling",
+          "ipa": "/ˈfiːlɪŋ/",
+          "zh": "感情；情绪",
+          "emoji": "🎭",
+          "en": "Music can change our feelings.",
+          "cn": "音乐能改变我们的情绪。"
+        },
+        {
+          "w": "relaxed",
+          "ipa": "/rɪˈlækst/",
+          "zh": "放松的",
+          "emoji": "😌",
+          "en": "I feel relaxed when I listen to music.",
+          "cn": "听音乐时我感到放松。"
+        },
+        {
+          "w": "person",
+          "ipa": "/ˈpɜːsn/",
+          "zh": "人",
+          "emoji": "🧑",
+          "en": "Different people like different music.",
+          "cn": "不同的人喜欢不同的音乐。"
+        },
+        {
+          "w": "imagination",
+          "ipa": "/ɪˌmædʒɪˈneɪʃn/",
+          "zh": "想象；想象力",
+          "emoji": "✨",
+          "en": "Music can give us imagination.",
+          "cn": "音乐能给我们想象力。"
+        },
+        {
+          "w": "imagine",
+          "ipa": "/ɪˈmædʒɪn/",
+          "zh": "想象",
+          "emoji": "🌈",
+          "en": "Imagine you are flying in the sky.",
+          "cn": "想象你正在天空中飞翔。"
+        },
+        {
+          "w": "all over the world",
+          "ipa": "",
+          "zh": "世界各地",
+          "emoji": "🌍",
+          "en": "People all over the world love music.",
+          "cn": "世界各地的人都爱音乐。"
         }
       ]
     }

@@ -80,7 +80,7 @@ async function rpc(name, args) {
   const client = b && b.cloud;
   if (!client || !client.auth || !client.database) throw new Error("云服务尚未准备好，请刷新页面后重试");
   const session = await client.auth.getSession();
-  if (session.error || !session.data || !session.data.session) throw new Error("请先登录 Wordlearn 账号");
+  if (session.error || !session.data || !session.data.session) throw new Error("请先登录知小兜账号");
   const result = await client.database.rpc(name, args || {});
   if (result.error) throw result.error;
   return result.data;
@@ -118,7 +118,7 @@ function shell(inner) {
 function renderSignedOut() {
   shell(
     '<section class="wl-cr-card"><h2>先登录账号</h2>' +
-    "<p>老师需要登录后开通老师身份，才能建班和发布作业；学生登录后输入老师给的 6 位班级码即可加入班级。</p>" +
+    "<p>老师需要登录后申请老师身份、经管理员审核通过后才能建班和发布作业；学生登录后输入老师给的 6 位班级码即可加入班级。</p>" +
     '<button class="wl-cr-primary" type="button" data-cr-login>登录 / 注册</button></section>'
   );
 }
