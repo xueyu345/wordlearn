@@ -194,11 +194,20 @@ async function loadStudent() {
 
 function renderTeacherRegister() {
   shell(
-    '<section class="wl-cr-card"><h2>开通老师身份</h2><p>开通后可以创建班级、生成班级码并给学生发布作业。学生只能看到你填写的称呼。</p>' +
+    '<section class="wl-cr-card"><h2>申请老师身份</h2><p>提交后需要管理员审核，审核通过即可创建班级、生成班级码并给学生发布作业。学生只能看到你填写的称呼。</p>' +
     '<form class="wl-cr-form" data-cr-register><div class="wl-cr-row">' +
     '<div><label for="crTeacherName">老师称呼</label><input id="crTeacherName" name="name" maxlength="20" placeholder="例如 李" required></div>' +
     '<div><label for="crTeacherSchool">学校（选填）</label><input id="crTeacherSchool" name="school" maxlength="40" placeholder="例如 实验小学"></div>' +
-    '</div><button class="wl-cr-primary" type="submit">开通老师身份</button></form></section>'
+    '</div><button class="wl-cr-primary" type="submit">提交申请</button></form></section>'
+  );
+}
+
+function renderTeacherPending() {
+  const t = state.teacher;
+  shell(
+    '<section class="wl-cr-card"><h2>老师身份审核中</h2><p>' + esc(t.display_name) + " 老师" + (t.school ? "（" + esc(t.school) + "）" : "") +
+    "，你的申请已提交，管理员审核通过后才能创建班级和发布作业。</p>" +
+    '<div class="wl-cr-actions"><button class="wl-cr-ghost" type="button" data-cr-refresh>刷新审核状态</button></div></section>'
   );
 }
 
@@ -263,7 +272,8 @@ function renderTeacher() {
 async function loadTeacher() {
   const profile = rows(await rpc("get_my_teacher_profile"))[0] || null;
   state.teacher = profile;
-  if (!profile) return;
+  state.teacherClasses = [];
+  if (!profile || !profile.approved) return;
   const classes = rows(await rpc("list_teacher_classrooms"));
   state.teacherClasses = classes;
   if (!classes.some(c => c.classroom_id === state.selectedTeacherClass)) {
@@ -294,7 +304,8 @@ function paint() {
   if (!signedIn()) return renderSignedOut();
   if (state.role === "teacher") {
     if (state.teacher === undefined) return renderLoading("正在读取老师信息…");
-    return state.teacher ? renderTeacher() : renderTeacherRegister();
+    if (!state.teacher) return renderTeacherRegister();
+    return state.teacher.approved ? renderTeacher() : renderTeacherPending();
   }
   return renderStudent();
 }
@@ -423,7 +434,7 @@ function bind() {
       act(button, async () => {
         await rpc("register_teacher", { p_display_name: data.get("name"), p_school: data.get("school") || "" });
         state.teacher = undefined;
-      }, "老师身份已开通，先创建一个班级吧");
+      }, "申请已提交，等待管理员审核");
     } else if (form.matches("[data-cr-create]")) {
       act(button, async () => {
         const created = rows(await rpc("create_classroom", { p_name: data.get("name"), p_grade: Number(data.get("grade")) }))[0];
