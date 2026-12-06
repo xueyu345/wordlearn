@@ -2,6 +2,21 @@
 
 本文件记录项目的所有版本变更。格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)。
 
+## [1.8.2] - 2026-12-06
+
+### 安全
+- 合入 `main` 的老师身份管理员审核修复（GitHub PR #15 / #16）：修复任意登录用户可自封老师、直接建班与发布作业的越权问题
+- `classroom.js`：老师入口改为「申请老师身份」→「审核中」页面，未审核不再加载班级列表；保留「知小兜」品牌文案与登录提示
+- `database/migrations/20261128_classrooms_homework.sql`：`teacher_profiles` 新增 `approved / approved_at`，新增 `is_approved_teacher()`、`approve_teacher()`、`revoke_teacher()`；建班、发作业、解散班级、删除作业等 RPC 均要求已审核，撤销后学生侧显示「（老师资格暂停）」
+- 审核绑定申请时的称呼与学校，管理员用旧资料审核会失败；两个管理函数仅授权 `service_role`
+
+### 发布
+- 网页发布副本与 `desktop/app/` 同步至本版；缓存号：源码 / 桌面 `v17`、发布副本 `v19`，`APP_VERSION` 统一 `1.8.2`
+- ⚠️ **云端 SQL 迁移需另行执行**：本版前端已就位，但数据库需管理员在云服务 SQL 控制台重新执行该迁移；执行后现有老师会变为「未审核」，需用 `approve_teacher()` 逐个重新审核（本次未执行）
+
+### 测试
+- 新增 `tools/test-security.js`：静态校验审核 UI、RPC 守卫与迁移字段，防止安全修复被后续改动回退
+
 ## [1.8.1] - 2026-12-06
 
 ### 变更
@@ -99,7 +114,8 @@
 
 [1.8.0]: https://github.com/xueyu345/wordlearn/compare/v1.7.0...v1.8.0
 [1.8.1]: https://github.com/xueyu345/wordlearn/compare/v1.8.0...v1.8.1
-[未发布]: https://github.com/xueyu345/wordlearn/compare/v1.8.1...HEAD
+[1.8.2]: https://github.com/xueyu345/wordlearn/compare/v1.8.1...v1.8.2
+[未发布]: https://github.com/xueyu345/wordlearn/compare/v1.8.2...HEAD
 [1.7.0]: https://github.com/xueyu345/wordlearn/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/xueyu345/wordlearn/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/xueyu345/wordlearn/compare/v1.4.0...v1.5.0
