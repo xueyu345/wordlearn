@@ -2,13 +2,21 @@
 -- Apply this migration in the WorkBuddy cloud database SQL console before enabling the 班级作业 UI.
 -- Same model as study groups: tables are locked down, every operation goes through SECURITY DEFINER RPCs
 -- that check auth.uid() and the caller's role in the classroom.
+-- Teacher accounts are not self-service: register_teacher only files an application (approved = false).
+-- An administrator approves it with approve_teacher(), which only the service role can execute.
 
 create table if not exists public.teacher_profiles (
   user_id uuid primary key references auth.users(id) on delete cascade,
   display_name text not null check (char_length(display_name) between 1 and 20),
   school text not null default '' check (char_length(school) <= 40),
+  approved boolean not null default false,
+  approved_at timestamptz,
   created_at timestamptz not null default now()
 );
+
+-- Upgrade databases that already ran an earlier version of this migration: existing teachers must be re-approved.
+alter table public.teacher_profiles add column if not exists approved boolean not null default false;
+alter table public.teacher_profiles add column if not exists approved_at timestamptz;
 
 create table if not exists public.classrooms (
   id uuid primary key default gen_random_uuid(),
@@ -65,13 +73,25 @@ revoke all on public.homework_submissions from anon, authenticated;
 
 -- ---------- 老师身份 ----------
 
-create or replace function public.get_my_teacher_profile()
-returns table(display_name text, school text, created_at timestamptz)
+-- Internal helper for the SECURITY DEFINER RPCs below; not granted to any client role.
+create or replace function public.is_approved_teacher(p_user uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (select 1 from public.teacher_profiles t where t.user_id = p_user and t.approved);
+$$;
+
+drop function if exists public.get_my_teacher_profile();
+create function public.get_my_teacher_profile()
+returns table(display_name text, school text, approved boolean, created_at timestamptz)
 language sql
 security definer
 set search_path = public
 as $$
-  select t.display_name, t.school, t.created_at
+  select t.display_name, t.school, t.approved, t.created_at
   from public.teacher_profiles t
   where t.user_id = auth.uid();
 $$;
@@ -87,15 +107,52 @@ declare
   v_name text := btrim(coalesce(p_display_name, ''));
   v_school text := btrim(coalesce(p_school, ''));
 begin
-  if v_user is null then raise exception '请先登录后再开通老师身份'; end if;
+  if v_user is null then raise exception '请先登录后再申请老师身份'; end if;
   if char_length(v_name) < 1 or char_length(v_name) > 20 then raise exception '老师称呼需要为 1 至 20 个字符'; end if;
   if char_length(v_school) > 40 then raise exception '学校名称最多 40 个字符'; end if;
 
-  insert into public.teacher_profiles(user_id, display_name, school)
-  values (v_user, v_name, v_school)
-  on conflict (user_id) do update set display_name = excluded.display_name, school = excluded.school;
+  if public.is_approved_teacher(v_user) then
+    raise exception '老师身份已审核通过，如需修改称呼或学校请联系管理员';
+  end if;
+
+  -- Only files / updates a pending application; approval is never granted here.
+  insert into public.teacher_profiles(user_id, display_name, school, approved, approved_at)
+  values (v_user, v_name, v_school, false, null)
+  on conflict (user_id) do update set display_name = excluded.display_name, school = excluded.school
+  where not public.teacher_profiles.approved;
 
   return query select v_name, v_school;
+end;
+$$;
+
+-- Administrator only (service role). The reviewed name and school must still match the pending application,
+-- so an applicant cannot swap their details between review and approval.
+drop function if exists public.approve_teacher(uuid, boolean);
+create or replace function public.approve_teacher(p_user_id uuid, p_display_name text, p_school text)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  update public.teacher_profiles
+     set approved = true, approved_at = now()
+   where user_id = p_user_id and not approved
+     and display_name = btrim(coalesce(p_display_name, ''))
+     and school = btrim(coalesce(p_school, ''));
+  if not found then raise exception 'pending application not found or changed since review'; end if;
+end;
+$$;
+
+create or replace function public.revoke_teacher(p_user_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  update public.teacher_profiles set approved = false, approved_at = null where user_id = p_user_id;
+  if not found then raise exception 'teacher application not found'; end if;
 end;
 $$;
 
@@ -115,7 +172,10 @@ declare
 begin
   if v_user is null then raise exception '请先登录'; end if;
   if not exists (select 1 from public.teacher_profiles t where t.user_id = v_user) then
-    raise exception '请先开通老师身份';
+    raise exception '请先申请老师身份';
+  end if;
+  if not public.is_approved_teacher(v_user) then
+    raise exception '老师身份未审核，审核通过后才能创建班级';
   end if;
   if char_length(v_name) < 2 or char_length(v_name) > 30 then raise exception '班级名称需要为 2 至 30 个字符'; end if;
   if p_grade < 1 or p_grade > 6 then raise exception '年级请选择一至六年级'; end if;
@@ -148,7 +208,7 @@ as $$
          (select count(*) from public.homework h where h.classroom_id = c.id),
          c.created_at
   from public.classrooms c
-  where c.teacher_id = auth.uid()
+  where c.teacher_id = auth.uid() and public.is_approved_teacher(auth.uid())
   order by c.created_at desc;
 $$;
 
@@ -160,6 +220,7 @@ set search_path = public
 as $$
 begin
   if auth.uid() is null then raise exception '请先登录'; end if;
+  if not public.is_approved_teacher(auth.uid()) then raise exception '老师身份未审核'; end if;
   if not exists (select 1 from public.classrooms c where c.id = p_classroom_id and c.teacher_id = auth.uid()) then
     raise exception '只有班级老师可以解散班级';
   end if;
@@ -175,6 +236,7 @@ set search_path = public
 as $$
 begin
   if auth.uid() is null then raise exception '请先登录'; end if;
+  if not public.is_approved_teacher(auth.uid()) then raise exception '老师身份未审核'; end if;
   if not exists (select 1 from public.classrooms c where c.id = p_classroom_id and c.teacher_id = auth.uid()) then
     raise exception '只有班级老师可以查看学生名单';
   end if;
@@ -204,6 +266,7 @@ declare
   v_content text := btrim(coalesce(p_content, ''));
 begin
   if auth.uid() is null then raise exception '请先登录'; end if;
+  if not public.is_approved_teacher(auth.uid()) then raise exception '老师身份未审核'; end if;
   if not exists (select 1 from public.classrooms c where c.id = p_classroom_id and c.teacher_id = auth.uid()) then
     raise exception '只有班级老师可以发布作业';
   end if;
@@ -230,6 +293,7 @@ set search_path = public
 as $$
 begin
   if auth.uid() is null then raise exception '请先登录'; end if;
+  if not public.is_approved_teacher(auth.uid()) then raise exception '老师身份未审核'; end if;
   if not exists (
     select 1 from public.homework h join public.classrooms c on c.id = h.classroom_id
     where h.id = p_homework_id and c.teacher_id = auth.uid()
@@ -250,6 +314,7 @@ declare
   v_classroom uuid;
 begin
   if auth.uid() is null then raise exception '请先登录'; end if;
+  if not public.is_approved_teacher(auth.uid()) then raise exception '老师身份未审核'; end if;
   select h.classroom_id into v_classroom
   from public.homework h join public.classrooms c on c.id = h.classroom_id
   where h.id = p_homework_id and c.teacher_id = auth.uid();
@@ -280,7 +345,7 @@ begin
   if char_length(v_nickname) < 1 or char_length(v_nickname) > 20 then raise exception '姓名或昵称需要为 1 至 20 个字符'; end if;
 
   select * into v_class from public.classrooms c where c.invite_code = upper(btrim(coalesce(p_invite_code, '')));
-  if not found then raise exception '班级码无效，请向老师确认'; end if;
+  if not found or not public.is_approved_teacher(v_class.teacher_id) then raise exception '班级码无效，请向老师确认'; end if;
   if v_class.teacher_id = v_user then raise exception '你是这个班级的老师，不需要加入'; end if;
   if exists (select 1 from public.classroom_students s where s.classroom_id = v_class.id and s.user_id = v_user) then
     raise exception '你已经在这个班级里了';
@@ -306,7 +371,9 @@ language sql
 security definer
 set search_path = public
 as $$
-  select c.id, c.name, c.grade, t.display_name, s.nickname,
+  select c.id, c.name, c.grade,
+         case when t.approved then t.display_name else '（老师资格暂停）' end,
+         s.nickname,
          (select count(*) from public.homework h
            where h.classroom_id = c.id
              and not exists (select 1 from public.homework_submissions hs
@@ -350,7 +417,8 @@ declare
   v_is_teacher boolean;
 begin
   if v_user is null then raise exception '请先登录'; end if;
-  v_is_teacher := exists (select 1 from public.classrooms c where c.id = p_classroom_id and c.teacher_id = v_user);
+  v_is_teacher := public.is_approved_teacher(v_user)
+    and exists (select 1 from public.classrooms c where c.id = p_classroom_id and c.teacher_id = v_user);
   if not v_is_teacher and not exists (
     select 1 from public.classroom_students s where s.classroom_id = p_classroom_id and s.user_id = v_user
   ) then
@@ -410,6 +478,9 @@ $$;
 
 -- ---------- 权限 ----------
 
+revoke all on function public.is_approved_teacher(uuid) from public, anon, authenticated;
+revoke all on function public.approve_teacher(uuid,text,text) from public, anon, authenticated;
+revoke all on function public.revoke_teacher(uuid) from public, anon, authenticated;
 revoke all on function public.get_my_teacher_profile() from public, anon;
 revoke all on function public.register_teacher(text,text) from public, anon;
 revoke all on function public.create_classroom(text,integer) from public, anon;
@@ -426,6 +497,8 @@ revoke all on function public.list_classroom_homework(uuid) from public, anon;
 revoke all on function public.submit_homework(uuid,text) from public, anon;
 revoke all on function public.withdraw_homework_submission(uuid) from public, anon;
 
+grant execute on function public.approve_teacher(uuid,text,text) to service_role;
+grant execute on function public.revoke_teacher(uuid) to service_role;
 grant execute on function public.get_my_teacher_profile() to authenticated;
 grant execute on function public.register_teacher(text,text) to authenticated;
 grant execute on function public.create_classroom(text,integer) to authenticated;
