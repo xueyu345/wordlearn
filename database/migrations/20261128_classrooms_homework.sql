@@ -125,8 +125,10 @@ begin
 end;
 $$;
 
--- Administrator only (service role): approve or revoke a teacher application.
-create or replace function public.approve_teacher(p_user_id uuid, p_approved boolean default true)
+-- Administrator only (service role). The reviewed name and school must still match the pending application,
+-- so an applicant cannot swap their details between review and approval.
+drop function if exists public.approve_teacher(uuid, boolean);
+create or replace function public.approve_teacher(p_user_id uuid, p_display_name text, p_school text)
 returns void
 language plpgsql
 security definer
@@ -134,9 +136,22 @@ set search_path = public
 as $$
 begin
   update public.teacher_profiles
-     set approved = coalesce(p_approved, false),
-         approved_at = case when coalesce(p_approved, false) then now() else null end
-   where user_id = p_user_id;
+     set approved = true, approved_at = now()
+   where user_id = p_user_id and not approved
+     and display_name = btrim(coalesce(p_display_name, ''))
+     and school = btrim(coalesce(p_school, ''));
+  if not found then raise exception 'pending application not found or changed since review'; end if;
+end;
+$$;
+
+create or replace function public.revoke_teacher(p_user_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  update public.teacher_profiles set approved = false, approved_at = null where user_id = p_user_id;
   if not found then raise exception 'teacher application not found'; end if;
 end;
 $$;
@@ -464,7 +479,8 @@ $$;
 -- ---------- 权限 ----------
 
 revoke all on function public.is_approved_teacher(uuid) from public, anon, authenticated;
-revoke all on function public.approve_teacher(uuid,boolean) from public, anon, authenticated;
+revoke all on function public.approve_teacher(uuid,text,text) from public, anon, authenticated;
+revoke all on function public.revoke_teacher(uuid) from public, anon, authenticated;
 revoke all on function public.get_my_teacher_profile() from public, anon;
 revoke all on function public.register_teacher(text,text) from public, anon;
 revoke all on function public.create_classroom(text,integer) from public, anon;
@@ -481,7 +497,8 @@ revoke all on function public.list_classroom_homework(uuid) from public, anon;
 revoke all on function public.submit_homework(uuid,text) from public, anon;
 revoke all on function public.withdraw_homework_submission(uuid) from public, anon;
 
-grant execute on function public.approve_teacher(uuid,boolean) to service_role;
+grant execute on function public.approve_teacher(uuid,text,text) to service_role;
+grant execute on function public.revoke_teacher(uuid) to service_role;
 grant execute on function public.get_my_teacher_profile() to authenticated;
 grant execute on function public.register_teacher(text,text) to authenticated;
 grant execute on function public.create_classroom(text,integer) to authenticated;
