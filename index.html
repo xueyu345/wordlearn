@@ -2373,19 +2373,16 @@
   .cn-unit-chip { min-height: 34px; padding: 0 14px; border-radius: 99px; border: 1px solid var(--line); background: #fff; color: #6A568B; font-size: 11.5px; font-weight: 800; }
   .cn-unit-chip.on { background: #5D4AC8; border-color: #5D4AC8; color: #fff; box-shadow: 0 4px 12px rgba(93,74,200,.25); }
   .cn-char-card { cursor: pointer; }
-  /* ---------- 生字练习窗 ---------- */
-  .cn-modal-mask { position: fixed; inset: 0; z-index: 1200; display: grid; place-items: center; padding: 18px; background: rgba(52,43,69,.42); backdrop-filter: blur(3px); }
-  .cn-modal { width: min(680px, 100%); max-height: min(92vh, 860px); overflow: auto; border-radius: 24px; background: #FFFDF8; box-shadow: 0 30px 80px rgba(52,43,69,.35); padding: 22px; }
-  .cn-modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
-  .cn-modal-head h3 { margin: 0; font-size: 20px; color: #4A3A63; }
-  .cn-modal-head small { display: block; margin-top: 4px; color: #D97735; font-weight: 800; font-size: 13px; }
-  .cn-modal-close { flex: 0 0 auto; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: #fff; color: var(--muted); font-size: 15px; font-weight: 800; }
+  /* ---------- 生字详情页 ---------- */
+  .cn-charpage { max-width: 780px; margin: 0 auto; padding: 22px; border: 1px solid var(--line); border-radius: 24px; background: #FFFDF8; box-shadow: var(--shadow-sm); }
   .cn-modal-grid { display: grid; grid-template-columns: 220px 1fr; gap: 18px; align-items: start; }
   .cn-tianzige { position: relative; aspect-ratio: 1; border: 2.5px solid #D8CFFA; border-radius: 14px; background: linear-gradient(160deg,#FBFAFF,#F4F0FF); display: grid; place-items: center; }
   .cn-tianzige::before, .cn-tianzige::after { content: ""; position: absolute; background: rgba(112,87,245,.16); }
   .cn-tianzige::before { left: 50%; top: 6%; bottom: 6%; width: 1.5px; transform: translateX(-50%); }
   .cn-tianzige::after { top: 50%; left: 6%; right: 6%; height: 1.5px; transform: translateY(-50%); }
   .cn-tz-char { font-size: clamp(72px, 20vw, 110px); font-weight: 900; color: #4A3A63; line-height: 1; }
+  .cn-tz-pinyin { margin-top: 8px; color: #D97735; font-size: 20px; font-weight: 800; letter-spacing: .06em; }
+  .cn-charpage .cn-tz-char { font-size: clamp(56px, 12vw, 84px); }
   .cn-modal-info p { margin: 8px 0; font-size: 13px; color: #6E617C; line-height: 1.7; }
   .cn-modal-info b { color: #4A3A63; }
   .cn-modal-info .cn-modal-example { color: #8B7F9B; font-size: 12px; }
@@ -2402,9 +2399,10 @@
   .cn-stroke-btn:hover { background: #EFE9FF; }
   .cn-stroke-btn:disabled { opacity: .4; }
   .cn-modal-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .cn-charpage .cn-mini-btn { min-height: 36px; padding: 0 14px; font-size: 12.5px; }
   .cn-modal-fallback { margin-top: 10px; font-size: 11px; color: #B08968; }
   @media (max-width: 640px) {
-    .cn-modal { padding: 16px; border-radius: 20px; }
+    .cn-charpage { padding: 16px; border-radius: 20px; }
     .cn-modal-grid { grid-template-columns: 1fr; }
     .cn-tianzige { max-width: 220px; margin: 0 auto; width: 100%; }
     .cn-stroke-box { grid-template-columns: 1fr; }
@@ -4064,7 +4062,7 @@
       <span class="chinese-count" id="cnCount">正在准备内容…</span>
     </div>
     <div id="cnCharacters" class="chinese-panel">
-      <div class="chinese-tip">点汉字卡片查看拼音、部首和组词，也可以点击 🔊 听读音；点卡片空白处可打开生字练习窗（田字格 + 笔顺）。</div>
+      <div class="chinese-tip">点汉字卡片进入生字详情页，查看拼音、部首、组词和笔顺动画；卡片上的按钮仍可直接听读、标记或收词。</div>
       <div class="cn-unit-bar" id="cnUnitBar" role="tablist" aria-label="生字单元"></div>
       <div class="chinese-card-grid" id="cnCharacterGrid"></div>
     </div>
@@ -4121,6 +4119,50 @@
       <p class="chinese-save-note" id="cnVocabNote" aria-live="polite"></p>
     </div>
     <p class="chinese-disclaimer">内容说明：本专区首版提供人教版年级学习方向的基础练习示例，并非人民教育出版社完整官方生字表或课文汇编。例句为原创练习内容。</p>
+  </section>
+
+  <!-- ================= 语文生字详情页 ================= -->
+  <section class="view" id="view-chinese-char">
+    <div class="mode-top settings-top">
+      <a class="back-btn" href="#/chinese" aria-label="返回语文专区">← 返回语文专区</a>
+      <div class="mode-title">
+        <strong>生字详情</strong>
+        <small id="cnpSub">拼音 · 部首 · 组词 · 笔顺</small>
+      </div>
+    </div>
+    <div class="cn-charpage">
+      <div id="cnpMain">
+        <div class="cn-modal-grid">
+          <div class="cn-tianzige"><span class="cn-tz-char" id="cnpChar"></span><div class="cn-tz-pinyin" id="cnpPinyinBig"></div></div>
+          <div class="cn-modal-info">
+            <p>拼音：<b id="cnpPinyin"></b></p>
+            <p>部首：<b id="cnpRadical"></b>　组词：<b id="cnpWord"></b></p>
+            <p>笔画：<b id="cnpStrokeCount">—</b>　笔顺：<b id="cnpStrokeState">加载中…</b></p>
+            <p class="cn-modal-example" id="cnpExample"></p>
+          </div>
+        </div>
+        <div class="cn-stroke-box">
+          <svg class="cn-stroke-svg" id="cnpSvg" viewBox="0 0 1024 1024" aria-label="笔顺演示"></svg>
+          <div class="cn-stroke-side">
+            <div class="cn-stroke-count" id="cnpStep">第 0 / 0 笔</div>
+            <div class="cn-stroke-hint">点击「下一笔」逐笔显示，也可以自动播放看完整笔顺。</div>
+            <div class="cn-stroke-btns">
+              <button class="cn-stroke-btn" type="button" id="cnpPrev">‹ 上一笔</button>
+              <button class="cn-stroke-btn" type="button" id="cnpNext">下一笔 ›</button>
+              <button class="cn-stroke-btn" type="button" id="cnpAuto">▶ 自动播放</button>
+              <button class="cn-stroke-btn" type="button" id="cnpReset">↺ 重来</button>
+            </div>
+          </div>
+        </div>
+        <p class="cn-modal-fallback" id="cnpFallback" hidden>笔顺数据需要联网加载，田字格和字义不受影响。</p>
+        <div class="cn-modal-actions">
+          <button class="cn-mini-btn" type="button" id="cnpSpeak">🔊 听读</button>
+          <button class="cn-mini-btn" type="button" id="cnpMaster"></button>
+          <button class="cn-mini-btn" type="button" id="cnpVocab"></button>
+        </div>
+      </div>
+      <p class="chinese-empty" id="cnpEmpty" hidden></p>
+    </div>
   </section>
 
   <!-- ================= 学习进度仪表盘 ================= -->
@@ -9332,9 +9374,18 @@
       showView("result");
       renderResult();
     } else if (view === "chinese") {
-      showView("chinese");
-      if (window.renderChineseZone) window.renderChineseZone();
-      setTitle("语文专区");
+      if (argument === "char") {
+        showView("chinese-char");
+        const charQuery = new URLSearchParams(raw.split("?")[1] || "");
+        if (window.renderChineseCharPage) {
+          window.renderChineseCharPage(charQuery.get("c") || "", charQuery.get("g") || "");
+        }
+        setTitle("生字详情");
+      } else {
+        showView("chinese");
+        if (window.renderChineseZone) window.renderChineseZone();
+        setTitle("语文专区");
+      }
     } else if (view === "paper") {
       showView("paper");
       if (paperSession) {
@@ -9718,6 +9769,8 @@
         location.hash = unitId && getUnit(unitId) ? "#/unit/" + unitId : "#/home/en";
       } else if (view === "math-add" || view === "math-review") {
         location.hash = "#/home/math";
+      } else if (view === "chinese-char") {
+        location.hash = "#/chinese";
       } else if (view === "home-en" || view === "home-math") {
         location.hash = "#/home";
       }
@@ -9746,7 +9799,7 @@
     en: ["home-en", "unit", "learn", "quiz", "spell", "match", "wrong", "result"],
     math: ["home-math", "math-add", "math-solve", "math-review"],
     paper: ["paper"],
-    chinese: ["chinese"],
+    chinese: ["chinese", "chinese-char"],
     classroom: ["classroom"],
     classpapers: ["classpapers"],
     account: ["account"],

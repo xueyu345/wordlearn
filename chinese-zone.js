@@ -44,15 +44,16 @@
   const esc = (value) => String(value).replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
   const gradeName = (n) => ["","一年级","二年级","三年级","四年级","五年级","六年级"][n] || "一年级";
   const todayText = () => new Date().toLocaleDateString("zh-CN");
-  function loadState() {
-    try { saved = JSON.parse(localStorage.getItem(keyFor(currentGrade)) || '{"mastered":[],"sentences":[],"vocab":[],"quiz":{}}'); }
-    catch (_) { saved = { mastered: [], sentences: [], vocab: [], quiz: {} }; }
-    if (!saved || typeof saved !== "object") saved = { mastered: [], sentences: [], vocab: [], quiz: {} };
-    if (!Array.isArray(saved.mastered)) saved.mastered = [];
-    if (!Array.isArray(saved.sentences)) saved.sentences = [];
-    if (!Array.isArray(saved.vocab)) saved.vocab = [];
-    saved.mastered = [...new Set(saved.mastered.filter((x) => typeof x === "string" && x))];
-    saved.sentences = saved.sentences
+  function normalizeState(raw) {
+    const src = raw && typeof raw === "object" ? raw : {};
+    const st = {
+      mastered: Array.isArray(src.mastered) ? src.mastered : [],
+      sentences: Array.isArray(src.sentences) ? src.sentences : [],
+      vocab: Array.isArray(src.vocab) ? src.vocab : [],
+      quiz: src.quiz && typeof src.quiz === "object" ? src.quiz : {}
+    };
+    st.mastered = [...new Set(st.mastered.filter((x) => typeof x === "string" && x))];
+    st.sentences = st.sentences
       .filter((x) => x && typeof x.text === "string" && x.text)
       .map((x) => ({
         text: x.text,
@@ -60,13 +61,24 @@
         date: typeof x.date === "string" ? x.date : ""
       }))
       .slice(-30);
-    saved.vocab = saved.vocab
+    st.vocab = st.vocab
       .filter((v) => v && typeof v === "object" && typeof v.w === "string" && v.w)
       .filter((v, i, arr) => arr.findIndex((x) => x.w === v.w) === i);
-    if (!saved.quiz || typeof saved.quiz !== "object") saved.quiz = {};
     ["plays", "best", "correct", "total"].forEach((key) => {
-      if (!Number.isFinite(saved.quiz[key])) saved.quiz[key] = 0;
+      if (!Number.isFinite(st.quiz[key])) st.quiz[key] = 0;
     });
+    return st;
+  }
+  function readState(grade) {
+    let raw = null;
+    try { raw = JSON.parse(localStorage.getItem(keyFor(grade)) || "null"); }
+    catch (_) { raw = null; }
+    return normalizeState(raw);
+  }
+  function loadState() { saved = readState(currentGrade); }
+  function persistState(grade, st) {
+    try { localStorage.setItem(keyFor(grade), JSON.stringify(st)); }
+    catch (_) { /* private browsing storage may be unavailable */ }
   }
   function saveState() {
     try { localStorage.setItem(keyFor(currentGrade), JSON.stringify(saved)); }
@@ -209,14 +221,14 @@
     saveState(); renderVocab();
   }
 
-  /* ---------- 生字练习窗：田字格 + 部首 + 分步笔画 ---------- */
+  /* ---------- 生字详情页：田字格 + 部首 + 分步笔画 ---------- */
   const strokeCache = {};
-  let modalEl = null;
-  let modalWord = null;   // 当前弹窗展示的生字条目 [字,拼音,部首,组词,例句]
+  let charPage = null;    // { word:[字,拼音,部首,组词,例句], grade }
   let strokeData = null;  // { strokes:[path...], medians:[...] }
   let strokeStep = 0;     // 已揭示的笔画数
   let strokePlaying = false;
   let strokeTimer = null;
+  let charPageBound = false;
 
   function speakCn(text) {
     if (!("speechSynthesis" in window) || !text) return;
@@ -226,171 +238,170 @@
     window.speechSynthesis.speak(utterance);
   }
 
-  function ensureModal() {
-    if (modalEl) return modalEl;
-    const mask = document.createElement("div");
-    mask.className = "cn-modal-mask";
-    mask.id = "cnCharModal";
-    mask.hidden = true;
-    mask.innerHTML =
-      '<div class="cn-modal" role="dialog" aria-modal="true" aria-label="生字练习">' +
-        '<div class="cn-modal-head"><div><h3 id="cnmTitle"></h3><small id="cnmSub"></small></div>' +
-        '<button class="cn-modal-close" type="button" id="cnmClose" aria-label="关闭">✕</button></div>' +
-        '<div class="cn-modal-grid">' +
-          '<div class="cn-tianzige"><span class="cn-tz-char" id="cnmChar"></span></div>' +
-          '<div class="cn-modal-info">' +
-            '<p>拼音：<b id="cnmPinyin"></b></p>' +
-            '<p>部首：<b id="cnmRadical"></b>　组词：<b id="cnmWord"></b></p>' +
-            '<p>笔画：<b id="cnmStrokeCount">—</b>　笔顺：<b id="cnmStrokeState">加载中…</b></p>' +
-            '<p class="cn-modal-example" id="cnmExample"></p>' +
-          '</div>' +
-        '</div>' +
-        '<div class="cn-stroke-box">' +
-          '<svg class="cn-stroke-svg" id="cnmSvg" viewBox="0 0 1024 1024" aria-label="笔顺演示"></svg>' +
-          '<div class="cn-stroke-side">' +
-            '<div class="cn-stroke-count" id="cnmStep">第 0 / 0 笔</div>' +
-            '<div class="cn-stroke-hint">点击「下一笔」逐笔显示，也可以自动播放看完整笔顺。</div>' +
-            '<div class="cn-stroke-btns">' +
-              '<button class="cn-stroke-btn" type="button" id="cnmPrev">‹ 上一笔</button>' +
-              '<button class="cn-stroke-btn" type="button" id="cnmNext">下一笔 ›</button>' +
-              '<button class="cn-stroke-btn" type="button" id="cnmAuto">▶ 自动播放</button>' +
-              '<button class="cn-stroke-btn" type="button" id="cnmReset">↺ 重来</button>' +
-            '</div>' +
-          '</div>' +
-        '</div>' +
-        '<p class="cn-modal-fallback" id="cnmFallback" hidden>笔顺数据需要联网加载，田字格和字义不受影响。</p>' +
-        '<div class="cn-modal-actions">' +
-          '<button class="cn-mini-btn" type="button" id="cnmSpeak">🔊 听读</button>' +
-          '<button class="cn-mini-btn" type="button" id="cnmMaster"></button>' +
-          '<button class="cn-mini-btn" type="button" id="cnmVocab"></button>' +
-        '</div>' +
-      '</div>';
-    document.body.appendChild(mask);
-    mask.addEventListener("click", (e) => { if (e.target === mask) closeCharModal(); });
-    $("#cnmClose").addEventListener("click", closeCharModal);
-    $("#cnmSpeak").addEventListener("click", () => { if (modalWord) speakCn(modalWord[0] + "，" + modalWord[1]); });
-    $("#cnmMaster").addEventListener("click", () => {
-      if (!modalWord) return;
-      const c = modalWord[0];
-      saved.mastered = saved.mastered.includes(c) ? saved.mastered.filter((x) => x !== c) : saved.mastered.concat(c);
-      saveState(); renderCharacters(false); syncModalActions();
-    });
-    $("#cnmVocab").addEventListener("click", () => {
-      if (!modalWord) return;
-      toggleCardVocab(modalWord[3]);
-      syncModalActions();
-    });
-    $("#cnmPrev").addEventListener("click", () => stepStroke(-1));
-    $("#cnmNext").addEventListener("click", () => stepStroke(1));
-    $("#cnmReset").addEventListener("click", () => { stopStrokePlay(); strokeStep = 0; renderStrokes(); });
-    $("#cnmAuto").addEventListener("click", () => {
-      if (strokePlaying) { stopStrokePlay(); return; }
-      if (!strokeData || !strokeData.strokes || !strokeData.strokes.length) return;
-      if (strokeStep >= strokeData.strokes.length) strokeStep = 0;
-      strokePlaying = true;
-      $("#cnmAuto").textContent = "⏸ 暂停";
-      strokeTimer = setInterval(() => {
-        if (strokeStep >= strokeData.strokes.length) { stopStrokePlay(); return; }
-        strokeStep += 1; renderStrokes();
-      }, 650);
-    });
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && modalEl && !modalEl.hidden) closeCharModal();
-    });
-    modalEl = mask;
-    return mask;
+  function findChar(char, grade) {
+    const g = Number(grade);
+    if (Number.isInteger(g) && g >= 1 && g <= 6) {
+      const hit = (gradeData[g] || []).find((w) => w[0] === char);
+      if (hit) return { word: hit, grade: g };
+    }
+    for (let i = 1; i <= 6; i += 1) {
+      const hit = (gradeData[i] || []).find((w) => w[0] === char);
+      if (hit) return { word: hit, grade: i };
+    }
+    return null;
   }
 
-  function syncModalActions() {
-    if (!modalWord) return;
-    const done = saved.mastered.includes(modalWord[0]);
-    $("#cnmMaster").textContent = done ? "✓ 已认识" : "标记认识";
-    $("#cnmMaster").classList.toggle("done", done);
-    const inVocab = saved.vocab.some((v) => v.w === modalWord[3]);
-    $("#cnmVocab").textContent = inVocab ? "✓ 生词本" : "＋ 生词";
-    $("#cnmVocab").classList.toggle("on", inVocab);
+  function syncCharActions() {
+    if (!charPage) return;
+    const st = readState(charPage.grade);
+    const done = st.mastered.includes(charPage.word[0]);
+    $("#cnpMaster").textContent = done ? "✓ 已认识" : "标记认识";
+    $("#cnpMaster").classList.toggle("done", done);
+    const inVocab = st.vocab.some((v) => v.w === charPage.word[3]);
+    $("#cnpVocab").textContent = inVocab ? "✓ 生词本" : "＋ 生词";
+    $("#cnpVocab").classList.toggle("on", inVocab);
   }
 
-  function renderStrokes() {
-    const svg = $("#cnmSvg");
+  function renderCharStrokes() {
+    const svg = $("#cnpSvg");
     if (!svg || !strokeData || !strokeData.strokes) return;
     const total = strokeData.strokes.length;
     svg.innerHTML = strokeData.strokes.map((d, i) => {
       const cls = i < strokeStep ? "cn-stroke-done" : (i === strokeStep ? "cn-stroke-current" : "");
       return '<path class="' + cls + '" d="' + d + '"></path>';
     }).join("");
-    $("#cnmStep").textContent = "第 " + Math.min(strokeStep, total) + " / " + total + " 笔";
-    $("#cnmPrev").disabled = strokeStep <= 0;
-    $("#cnmNext").disabled = strokeStep >= total;
-    $("#cnmStrokeState").textContent = strokeStep >= total && total > 0 ? "已完成" : "练习中";
+    $("#cnpStep").textContent = "第 " + Math.min(strokeStep, total) + " / " + total + " 笔";
+    $("#cnpPrev").disabled = strokeStep <= 0;
+    $("#cnpNext").disabled = strokeStep >= total;
+    $("#cnpStrokeState").textContent = strokeStep >= total && total > 0 ? "已完成" : "练习中";
   }
 
-  function stepStroke(delta) {
+  function stepCharStroke(delta) {
     if (!strokeData || !strokeData.strokes) return;
     strokeStep = Math.max(0, Math.min(strokeData.strokes.length, strokeStep + delta));
-    renderStrokes();
+    renderCharStrokes();
   }
 
-  function stopStrokePlay() {
+  function stopCharPlay() {
     strokePlaying = false;
     if (strokeTimer) { clearInterval(strokeTimer); strokeTimer = null; }
-    const btn = $("#cnmAuto");
+    const btn = $("#cnpAuto");
     if (btn) btn.textContent = "▶ 自动播放";
   }
 
-  function loadStrokes(ch) {
-    strokeData = null; strokeStep = 0; stopStrokePlay();
+  function loadCharStrokes(ch) {
+    strokeData = null; strokeStep = 0; stopCharPlay();
     const url = STROKE_CDN + encodeURIComponent(ch) + ".json";
-    if (strokeCache[url]) { strokeData = strokeCache[url]; afterStrokeLoad(); return; }
-    $("#cnmStrokeCount").textContent = "—";
-    $("#cnmStrokeState").textContent = strokeFailed.has(url) ? "不可用" : "加载中…";
-    $("#cnmSvg").innerHTML = "";
-    $("#cnmFallback").hidden = !strokeFailed.has(url);
+    if (strokeCache[url]) { strokeData = strokeCache[url]; afterCharStrokeLoad(); return; }
+    $("#cnpStrokeCount").textContent = "—";
+    $("#cnpStrokeState").textContent = strokeFailed.has(url) ? "不可用" : "加载中…";
+    $("#cnpSvg").innerHTML = "";
+    $("#cnpFallback").hidden = !strokeFailed.has(url);
     if (strokeFailed.has(url)) return;
+    if (typeof fetch !== "function") {
+      strokeFailed.add(url);
+      $("#cnpStrokeCount").textContent = "—";
+      $("#cnpStrokeState").textContent = "不可用";
+      $("#cnpFallback").hidden = false;
+      return;
+    }
     fetch(url)
       .then((r) => { if (!r.ok) throw new Error("http " + r.status); return r.json(); })
       .then((data) => {
         strokeCache[url] = data;
-        if (modalWord && modalWord[0] === ch) { strokeData = data; afterStrokeLoad(); }
+        if (charPage && charPage.word[0] === ch) { strokeData = data; afterCharStrokeLoad(); }
       })
       .catch(() => {
         strokeFailed.add(url);
-        if (modalWord && modalWord[0] === ch) {
-          $("#cnmStrokeCount").textContent = "—";
-          $("#cnmStrokeState").textContent = "不可用";
-          $("#cnmFallback").hidden = false;
+        if (charPage && charPage.word[0] === ch) {
+          $("#cnpStrokeCount").textContent = "—";
+          $("#cnpStrokeState").textContent = "不可用";
+          $("#cnpFallback").hidden = false;
         }
       });
   }
 
-  function afterStrokeLoad() {
+  function afterCharStrokeLoad() {
     if (!strokeData) return;
     const total = (strokeData.strokes || []).length;
-    $("#cnmStrokeCount").textContent = total + " 画";
-    renderStrokes();
+    $("#cnpStrokeCount").textContent = total + " 画";
+    renderCharStrokes();
   }
 
-  function openCharModal(w) {
-    const mask = ensureModal();
-    modalWord = w;
-    $("#cnmChar").textContent = w[0];
-    $("#cnmTitle").textContent = "生字 · " + w[0];
-    $("#cnmSub").textContent = gradeName(currentGrade) + (unitIndex >= 0 && unitChunks()[unitIndex] ? " · " + unitName(unitIndex) : "");
-    $("#cnmPinyin").textContent = w[1];
-    $("#cnmRadical").textContent = w[2];
-    $("#cnmWord").textContent = w[3];
-    $("#cnmExample").textContent = w[4] ? "例句：" + w[4] : "";
-    syncModalActions();
-    loadStrokes(w[0]);
-    mask.hidden = false;
-    document.body.style.overflow = "hidden";
+  function bindCharPage() {
+    if (charPageBound) return;
+    charPageBound = true;
+    $("#cnpSpeak").addEventListener("click", () => {
+      if (charPage) speakCn(charPage.word[0] + "，" + charPage.word[1]);
+    });
+    $("#cnpMaster").addEventListener("click", () => {
+      if (!charPage) return;
+      const st = readState(charPage.grade);
+      const c = charPage.word[0];
+      st.mastered = st.mastered.includes(c) ? st.mastered.filter((x) => x !== c) : st.mastered.concat(c);
+      persistState(charPage.grade, st);
+      if (charPage.grade === currentGrade) { saved = st; renderCharacters(false); }
+      syncCharActions();
+    });
+    $("#cnpVocab").addEventListener("click", () => {
+      if (!charPage) return;
+      const st = readState(charPage.grade);
+      const w = charPage.word[3];
+      if (st.vocab.some((v) => v.w === w)) {
+        st.vocab = st.vocab.filter((v) => v.w !== w);
+      } else {
+        st.vocab.push({
+          w,
+          char: charPage.word[0],
+          pinyin: charPage.word[1],
+          example: charPage.word[4],
+          date: todayText(),
+          done: false
+        });
+      }
+      persistState(charPage.grade, st);
+      if (charPage.grade === currentGrade) { saved = st; renderActive(); }
+      syncCharActions();
+    });
+    $("#cnpPrev").addEventListener("click", () => stepCharStroke(-1));
+    $("#cnpNext").addEventListener("click", () => stepCharStroke(1));
+    $("#cnpReset").addEventListener("click", () => { stopCharPlay(); strokeStep = 0; renderCharStrokes(); });
+    $("#cnpAuto").addEventListener("click", () => {
+      if (strokePlaying) { stopCharPlay(); return; }
+      if (!strokeData || !strokeData.strokes || !strokeData.strokes.length) return;
+      if (strokeStep >= strokeData.strokes.length) strokeStep = 0;
+      strokePlaying = true;
+      $("#cnpAuto").textContent = "⏸ 暂停";
+      strokeTimer = setInterval(() => {
+        if (strokeStep >= strokeData.strokes.length) { stopCharPlay(); return; }
+        strokeStep += 1; renderCharStrokes();
+      }, 650);
+    });
   }
 
-  function closeCharModal() {
-    stopStrokePlay();
-    if (modalEl) modalEl.hidden = true;
-    document.body.style.overflow = "";
-    modalWord = null;
+  function renderChineseCharPage(char, grade) {
+    bindCharPage();
+    const found = char ? findChar(char, grade) : null;
+    if (!found) {
+      charPage = null;
+      $("#cnpMain").hidden = true;
+      $("#cnpEmpty").hidden = false;
+      $("#cnpEmpty").textContent = "没有找到「" + (char || "？") + "」对应的生字，返回语文专区重新选择吧。";
+      return;
+    }
+    charPage = found;
+    const w = found.word;
+    $("#cnpMain").hidden = false;
+    $("#cnpEmpty").hidden = true;
+    $("#cnpChar").textContent = w[0];
+    $("#cnpPinyinBig").textContent = w[1];
+    $("#cnpSub").textContent = gradeName(found.grade) + "生字 · 拼音 · 部首 · 组词 · 笔顺";
+    $("#cnpPinyin").textContent = w[1];
+    $("#cnpRadical").textContent = w[2];
+    $("#cnpWord").textContent = w[3];
+    $("#cnpExample").textContent = w[4] ? "例句：" + w[4] : "";
+    syncCharActions();
+    loadCharStrokes(w[0]);
   }
 
   /* ---------- 生字闯关：看拼音/看字/认词语的小测验 ---------- */
@@ -624,7 +635,10 @@
     if (card && !event.target.closest("button")) {
       const ch = card.dataset.cnChar;
       const w = currentWords().find((x) => x[0] === ch);
-      if (w) { openCharModal(w); return; }
+      if (w) {
+        location.hash = "#/chinese/char?c=" + encodeURIComponent(ch) + "&g=" + currentGrade;
+        return;
+      }
     }
     const master = event.target.closest("[data-cn-master]");
     if (master) {
@@ -671,9 +685,9 @@
       if (location.hash.startsWith("#/chinese")) renderChineseZone();
     });
   }, { once: true });
-  window.addEventListener("hashchange", () => { if (modalEl && !modalEl.hidden) closeCharModal(); });
   window.renderChineseZone = renderChineseZone;
-  if (location.hash.startsWith("#/chinese")) {
+  window.renderChineseCharPage = renderChineseCharPage;
+  if (location.hash.split("?")[0] === "#/chinese") {
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", renderChineseZone, { once: true });
     else renderChineseZone();
   }

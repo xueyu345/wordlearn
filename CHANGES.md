@@ -2,6 +2,16 @@
 
 本文件记录项目的所有版本变更。格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)。
 
+## [1.8.1] - 2026-12-06
+
+### 变更
+- 语文专区「生字练习弹窗」改为独立**生字详情页**：点生字卡进入 `#/chinese/char` 路由，展示田字格、拼音、部首、组词、例句与分步笔顺；详情页可直接听读、标记已认识、收入生词本，返回语文专区有独立返回路径
+- 语文档案读写层重构为 `normalizeState / readState / persistState`：坏档与缺字段统一补默认值，详情页按字所属年级独立读写，笔顺数据不可用时不再抛错
+- `tools/test-chinese.js` 新增「生字详情页」8 项断言（跳转、渲染、空状态、标记写档与取消），全套测试 723 项通过
+
+### 发布
+- 网页发布副本与 `desktop/app/` 桌面副本同步至本版；发布副本缓存号升至 `v18`，保留其独立云配置与 AI 讲题未登录引导
+
 ## [1.8.0] - 2026-11-29
 
 ### 新增
@@ -88,7 +98,8 @@
 ---
 
 [1.8.0]: https://github.com/xueyu345/wordlearn/compare/v1.7.0...v1.8.0
-[未发布]: https://github.com/xueyu345/wordlearn/compare/v1.8.0...HEAD
+[1.8.1]: https://github.com/xueyu345/wordlearn/compare/v1.8.0...v1.8.1
+[未发布]: https://github.com/xueyu345/wordlearn/compare/v1.8.1...HEAD
 [1.7.0]: https://github.com/xueyu345/wordlearn/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/xueyu345/wordlearn/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/xueyu345/wordlearn/compare/v1.4.0...v1.5.0

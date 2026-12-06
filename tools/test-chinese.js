@@ -256,6 +256,22 @@ const quizStats = savedOf(1).quiz || {};
 ok(quizStats.plays === 1 && quizStats.best === 10 && quizStats.correct === 10 && quizStats.total === 10, "闯关成绩写入年级存档");
 click({ "[data-cn-tab]": { dataset: { cnTab: "vocab" } } });
 
+console.log("\n[4.6] 生字详情页");
+click({ ".cn-char-card": { dataset: { cnChar: "天" } } });
+ok(windowObj.location.hash === "#/chinese/char?c=" + encodeURIComponent("天") + "&g=1", "点生字卡跳转到详情页路由");
+ok(typeof windowObj.renderChineseCharPage === "function", "详情页渲染函数已挂载");
+windowObj.renderChineseCharPage("天", "1");
+ok($("cnpChar").textContent === "天" && $("cnpPinyin").textContent === "tiān", "详情页显示汉字与拼音");
+ok($("cnpRadical").textContent === "大" && $("cnpWord").textContent === "天空", "详情页显示部首与组词");
+ok($("cnpMain").hidden === false, "详情页主区域可见");
+windowObj.renderChineseCharPage("不存在", "1");
+ok($("cnpEmpty").hidden === false && $("cnpMain").hidden === true, "未收录的字显示空状态");
+windowObj.renderChineseCharPage("天", "1");
+$("cnpMaster").dispatch("click");
+ok(savedOf(1).mastered.includes("天"), "详情页「标记认识」写入年级档案");
+$("cnpMaster").dispatch("click");
+ok(!savedOf(1).mastered.includes("天"), "详情页可取消「已认识」");
+
 console.log("\n[5] 年级隔离 / 坏档兼容 / 转义");
 $("gradeSelect").value = "2";
 windowObj.renderChineseZone();
