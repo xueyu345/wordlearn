@@ -1,7 +1,7 @@
 {
   "name": "study-hub-desktop",
   "version": "1.7.0",
-  "description": "知小兜 · 小学生英语单词与数学错题本（Windows 桌面版）",
+  "description": "知小兜 · 小学生英语单词与数学错题本（Windows / macOS 桌面版）",
   "main": "main.js",
   "author": "Sherwin",
   "license": "MIT",
@@ -10,8 +10,13 @@
     "sync": "node tools/copy-web.js",
     "start": "npm run sync && electron .",
     "icon": "node tools/make-ico.js",
-    "dist": "npm run sync && npm run icon && electron-builder --win --x64",
-    "dist:portable": "npm run sync && npm run icon && electron-builder --win --x64 --target portable"
+    "dist": "npm run dist:win",
+    "dist:win": "npm run sync && npm run icon && electron-builder --win --x64",
+    "dist:portable": "npm run sync && npm run icon && electron-builder --win --x64 --target portable",
+    "dist:mac": "npm run sync && electron-builder --mac --universal",
+    "dist:mac:x64": "npm run sync && electron-builder --mac --x64",
+    "dist:mac:arm64": "npm run sync && electron-builder --mac --arm64",
+    "dist:all": "npm run dist:win && npm run dist:mac"
   },
   "devDependencies": {
     "electron": "^33.3.1",
@@ -29,7 +34,8 @@
       "serve.js",
       "package.json",
       "app/**/*",
-      "build/icon.ico"
+      "build/icon.ico",
+      "build/icon.png"
     ],
     "win": {
       "target": [
@@ -37,6 +43,18 @@
         "portable"
       ],
       "icon": "build/icon.ico"
+    },
+    "mac": {
+      "icon": "build/icon.png",
+      "category": "public.app-category.education",
+      "target": [
+        { "target": "dmg", "arch": ["universal"] },
+        { "target": "zip", "arch": ["universal"] }
+      ],
+      "artifactName": "知小兜-${version}-mac-${arch}.${ext}",
+      "extendInfo": {
+        "CFBundleDisplayName": "知小兜"
+      }
     },
     "nsis": {
       "oneClick": false,

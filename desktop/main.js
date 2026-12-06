@@ -1,4 +1,4 @@
-/* 知小兜 · Windows 桌面版主进程
+/* 知小兜 · 桌面版主进程（Windows / macOS）
  *
  * 两种模式：
  *   离线模式（默认）：把 app/ 下的网页副本起成本地 http 服务，完全不依赖网络
@@ -42,6 +42,7 @@ const { app, BrowserWindow, Menu, dialog, shell, Tray, nativeImage } = electronA
 const path = require("path");
 const fs = require("fs");
 const { startServer } = require("./serve");
+const isMac = process.platform === "darwin";
 
 const APP_DIR = path.join(__dirname, "app");
 const ONLINE_URL = "https://study-hub-71859.app.workbuddy.host/";
@@ -131,7 +132,8 @@ async function createWindow() {
     title: "知小兜",
     backgroundColor: "#FFF7EC",
     autoHideMenuBar: true,
-    icon: path.join(__dirname, "build", "icon.ico"),
+    // macOS 用 app bundle 里的图标；BrowserWindow.icon 只在 Windows 生效
+    icon: isMac ? undefined : path.join(__dirname, "build", "icon.ico"),
     show: false,
     webPreferences: {
       // 页面是纯前端 + 云服务 SDK，不开 nodeIntegration，保持与普通浏览器一致的安全模型
@@ -228,7 +230,8 @@ function trayImage() {
   for (const p of candidates) {
     try {
       const img = nativeImage.createFromPath(p);
-      if (!img.isEmpty()) return img.resize({ width: 32, height: 32 });
+      // macOS 菜单栏是 16pt 的小图标；Windows 通知区域用 32px
+      if (!img.isEmpty()) return img.resize({ width: isMac ? 16 : 32, height: isMac ? 16 : 32 });
     } catch (_) {}
   }
   return null;
@@ -311,7 +314,9 @@ function showBalloonOnce() {
     tray.displayBalloon({
       iconType: "info",
       title: "知小兜还在后台运行",
-      content: "点右下角这个图标可以重新打开窗口；要彻底退出，右键它选「退出」。"
+      content: isMac
+        ? "点菜单栏这个图标可以重新打开窗口；要彻底退出，点它选「退出」。"
+        : "点右下角这个图标可以重新打开窗口；要彻底退出，右键它选「退出」。"
     });
   } catch (_) {}
 }
@@ -363,11 +368,11 @@ function buildMenu() {
     {
       label: "文件",
       submenu: [
-        { label: "重新加载", accelerator: "Ctrl+R", click: () => mainWindow && mainWindow.reload() },
-        { label: "回到首页", accelerator: "Ctrl+H", click: () => mainWindow && mainWindow.loadURL(currentURL()) },
+        { label: "重新加载", accelerator: "CommandOrControl+R", click: () => mainWindow && mainWindow.reload() },
+        { label: "回到首页", accelerator: "CommandOrControl+Shift+H", click: () => mainWindow && mainWindow.loadURL(currentURL()) },
         {
           label: "缩到系统托盘",
-          accelerator: "Ctrl+W",
+          ...(isMac ? {} : { accelerator: "CommandOrControl+W" }),
           visible: !!tray,
           click: () => {
             if (mainWindow) {
@@ -389,7 +394,11 @@ function buildMenu() {
             updateTrayMenu();
           }
         },
-        { label: "退出", accelerator: "Ctrl+Q", click: quitApp }
+        // macOS 的退出由系统应用菜单提供（Cmd+Q），这里不重复放
+        ...(isMac ? [] : [
+          { type: "separator" },
+          { label: "退出", accelerator: "CommandOrControl+Q", click: quitApp }
+        ])
       ]
     },
     {
@@ -400,7 +409,7 @@ function buildMenu() {
         { label: "缩小", role: "zoomOut" },
         { type: "separator" },
         { label: "全屏", role: "togglefullscreen" },
-        { label: "开发者工具", accelerator: "F12", click: () => mainWindow && mainWindow.webContents.toggleDevTools() }
+        { label: "开发者工具", accelerator: isMac ? "Alt+CommandOrControl+I" : "F12", click: () => mainWindow && mainWindow.webContents.toggleDevTools() }
       ]
     },
     {
@@ -425,6 +434,8 @@ function buildMenu() {
       submenu: [{ label: `关于 知小兜（v${VERSION}）`, click: showAbout }]
     }
   ];
+  // macOS 第一项必须是系统应用菜单（关于、隐藏、服务、退出 Cmd+Q）
+  if (isMac) template.unshift({ role: "appMenu" });
   Menu.setApplicationMenu(Menu.buildFromTemplate(template));
 }
 
@@ -433,7 +444,7 @@ if (!gotLock) {
   app.quit();
 } else {
   app.on("second-instance", () => {
-    // 已经开着（可能缩在托盘里）时再双击 exe：把窗口叫回来
+    // 已经开着（可能缩在托盘里）时再点一次应用图标：把窗口叫回来
     if (mainWindow && !mainWindow.isDestroyed()) {
       if (mainWindow.isMinimized()) mainWindow.restore();
       mainWindow.show();
@@ -470,6 +481,9 @@ if (!gotLock) {
 
   // 缩到托盘后所有窗口都关了也不要退出 —— 托盘还活着就是还在用
   app.on("window-all-closed", () => {
+    if (allowQuit) return;
+    // macOS 惯例：关掉最后一个窗口也不退出，Dock 图标还在，点它（activate）重新开窗
+    if (isMac) return;
     if (tray && !tray.isDestroyed() && minimizeToTray) return;
     quitApp();
   });
