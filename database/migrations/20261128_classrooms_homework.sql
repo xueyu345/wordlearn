@@ -205,6 +205,7 @@ set search_path = public
 as $$
 begin
   if auth.uid() is null then raise exception '请先登录'; end if;
+  if not public.is_approved_teacher(auth.uid()) then raise exception '老师身份未审核'; end if;
   if not exists (select 1 from public.classrooms c where c.id = p_classroom_id and c.teacher_id = auth.uid()) then
     raise exception '只有班级老师可以解散班级';
   end if;
@@ -277,6 +278,7 @@ set search_path = public
 as $$
 begin
   if auth.uid() is null then raise exception '请先登录'; end if;
+  if not public.is_approved_teacher(auth.uid()) then raise exception '老师身份未审核'; end if;
   if not exists (
     select 1 from public.homework h join public.classrooms c on c.id = h.classroom_id
     where h.id = p_homework_id and c.teacher_id = auth.uid()
