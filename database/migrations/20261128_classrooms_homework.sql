@@ -356,7 +356,9 @@ language sql
 security definer
 set search_path = public
 as $$
-  select c.id, c.name, c.grade, t.display_name, s.nickname,
+  select c.id, c.name, c.grade,
+         case when t.approved then t.display_name else '（老师资格暂停）' end,
+         s.nickname,
          (select count(*) from public.homework h
            where h.classroom_id = c.id
              and not exists (select 1 from public.homework_submissions hs
