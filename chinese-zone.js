@@ -333,10 +333,11 @@
     const svg = $("#cnpSvg");
     if (!svg || !strokeData || !strokeData.strokes) return;
     const total = strokeData.strokes.length;
-    svg.innerHTML = strokeData.strokes.map((d, i) => {
+    // hanzi-writer-data 坐标系 y 轴朝上、基线在 900，需翻转到 SVG 坐标
+    svg.innerHTML = '<g transform="translate(0, 900) scale(1, -1)">' + strokeData.strokes.map((d, i) => {
       const cls = i < strokeStep ? "cn-stroke-done" : (i === strokeStep ? "cn-stroke-current" : "");
       return '<path class="' + cls + '" d="' + d + '"></path>';
-    }).join("");
+    }).join("") + '</g>';
     $("#cnpStep").textContent = "第 " + Math.min(strokeStep, total) + " / " + total + " 笔";
     $("#cnpPrev").disabled = strokeStep <= 0;
     $("#cnpNext").disabled = strokeStep >= total;
