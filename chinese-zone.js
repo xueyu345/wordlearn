@@ -28,7 +28,58 @@
   };
   const prompts = ["认真","发现","勇敢","整齐","突然","因为……所以……","虽然……但是……","一边……一边……","不仅……还……"];
   const keyFor = (grade) => "wordlearn.chinese.v1.g" + grade;
-  // 生字单元：每 8 个字算一单元，供「单元选择」切换
+  /* ---------- 语文教材与上下册 ----------
+   * 教材数据来自 books-cn.js / words-tzcn-a.js / words-tzcn-b.js：
+   * 《涂重点》语文五年级上册，8 个单元、25 篇课文、写字表一类生字。
+   * 册次只切换语文专区的展示内容，进度仍按年级保存（键不变，旧数据零迁移）。
+   */
+  const CN_BOOK = (window.CN_BOOKS || [])[0] || null;
+  const TZ_UNITS = [].concat(window.TZCN_UNITS_A || [], window.TZCN_UNITS_B || []);
+  const TERM_KEY = "wordlearn.chinese.term.v1";
+  const TERM_UP = "上";
+  const TERM_DOWN = "下";
+  function readTerm() {
+    try { return localStorage.getItem(TERM_KEY) === TERM_DOWN ? TERM_DOWN : TERM_UP; }
+    catch (_) { return TERM_UP; }
+  }
+  function selectedGrade() {
+    const sel = $("#gradeSelect");
+    return Math.max(1, Math.min(6, Number(sel ? sel.value : 1) || 1));
+  }
+  function isTextbookMode() {
+    return Boolean(CN_BOOK && CN_BOOK.term === TERM_UP && currentTerm === TERM_UP
+      && currentGrade === CN_BOOK.grade && TZ_UNITS.length === CN_BOOK.units);
+  }
+  function currentMode() { return isTextbookMode() ? "book" : "sample"; }
+  function textbookWords() {
+    return TZ_UNITS.reduce((all, unit) => all.concat(unit.words || []), []);
+  }
+  function syncTermUI() {
+    document.querySelectorAll("[data-cn-term]").forEach((btn) => {
+      const on = btn.dataset.cnTerm === currentTerm;
+      btn.classList.toggle("active", on);
+      btn.setAttribute("aria-pressed", String(on));
+    });
+    const note = $("#sideTermNote");
+    if (note) {
+      note.textContent = isTextbookMode()
+        ? gradeName(currentGrade) + "上册 · " + CN_BOOK.short + "教材"
+        : gradeName(currentGrade) + currentTerm + "册 · 通用同步示例";
+    }
+  }
+  function unitNoteText(index) {
+    if (!isTextbookMode()) {
+      return "点汉字卡片进入生字详情页，查看拼音、部首、组词和笔顺动画；卡片上的按钮仍可直接听读、标记或收词。";
+    }
+    const unit = index >= 0 ? TZ_UNITS[index] : null;
+    if (!unit) {
+      return "《" + CN_BOOK.name + "》共 " + CN_BOOK.units + " 个单元、" + CN_BOOK.lessons
+        + " 篇课文、" + CN_BOOK.chars + " 个一类生字。点下方单元切换，或点汉字卡片看笔顺动画。";
+    }
+    const lessons = (unit.lessons || []).map((l) => "第" + l.no + "课《" + l.title + "》" + (l.star ? "（略读）" : "")).join("、");
+    return "第" + unit.unit + "单元 · " + unit.theme + "：" + lessons + "。学习要点：" + unit.focus;
+  }
+  // 生字单元：教材模式按真实单元切分；其余情况每 8 个字算一单元
   const UNIT_SIZE = 8;
   const QUIZ_LENGTH = 10;
   const STROKE_CDN = "https://cdn.jsdelivr.net/npm/hanzi-writer-data@2.0.1/";
@@ -37,6 +88,7 @@
   let activeTab = "characters";
   let currentPrompt = 0;
   let currentGrade = 1;
+  let currentTerm = readTerm();
   let unitIndex = -1; // -1 = 全部生字
   let practiceMode = "write"; // write | quiz
   let quiz = null;
@@ -84,22 +136,26 @@
     try { localStorage.setItem(keyFor(currentGrade), JSON.stringify(saved)); }
     catch (_) { /* private browsing storage may be unavailable */ }
   }
-  function currentWords() { return gradeData[currentGrade] || gradeData[1]; }
+  function currentWords() {
+    return isTextbookMode() ? textbookWords() : (gradeData[currentGrade] || gradeData[1]);
+  }
   function unitChunks() {
-    if (!unitChunkCache[currentGrade]) {
+    if (isTextbookMode()) return TZ_UNITS.map((unit) => unit.words || []);
+    const cacheKey = "g" + currentGrade;
+    if (!unitChunkCache[cacheKey]) {
       const words = currentWords();
       const chunks = [];
       for (let i = 0; i < words.length; i += UNIT_SIZE) chunks.push(words.slice(i, i + UNIT_SIZE));
-      unitChunkCache[currentGrade] = chunks;
+      unitChunkCache[cacheKey] = chunks;
     }
-    return unitChunkCache[currentGrade];
+    return unitChunkCache[cacheKey];
   }
   function visibleWords() {
     const chunks = unitChunks();
     if (unitIndex >= 0 && chunks[unitIndex]) return chunks[unitIndex];
     return currentWords();
   }
-  function unitName(i) { return "第" + ["一","二","三","四","五","六"][i] + "单元"; }
+  function unitName(i) { return "第" + ["一","二","三","四","五","六","七","八"][i] + "单元"; }
   function searchQuery() { return ($("#cnSearch")?.value || "").trim().toLowerCase(); }
   function renderUnitBar() {
     const bar = $("#cnUnitBar");
@@ -107,9 +163,13 @@
     const chunks = unitChunks();
     const chips = ['<button class="cn-unit-chip' + (unitIndex === -1 ? ' on' : '') + '" type="button" data-cn-unit="-1">全部生字 · ' + currentWords().length + '</button>'];
     chunks.forEach((chunk, i) => {
-      chips.push('<button class="cn-unit-chip' + (unitIndex === i ? ' on' : '') + '" type="button" data-cn-unit="' + i + '">' + esc(unitName(i)) + ' · ' + chunk.length + ' 字</button>');
+      const label = isTextbookMode() && TZ_UNITS[i]
+        ? unitName(i) + " · " + esc(TZ_UNITS[i].theme) : unitName(i);
+      chips.push('<button class="cn-unit-chip' + (unitIndex === i ? ' on' : '') + '" type="button" data-cn-unit="' + i + '">' + label + ' · ' + chunk.length + ' 字</button>');
     });
     bar.innerHTML = chips.join("");
+    const note = $("#cnUnitNote");
+    if (note) note.textContent = unitNoteText(unitIndex);
   }
   function renderCharacters(refreshUnitBar) {
     const grid = $("#cnCharacterGrid");
@@ -122,10 +182,11 @@
     grid.innerHTML = rows.map((w) => {
       const done = masteredSet.has(w[0]);
       const inVocab = vocabSet.has(w[3]);
+      const example = w[4] ? esc(w[4]) : (w[5] ? "课文：" + esc(w[5]) : "");
       return '<article class="cn-char-card' + (done ? ' mastered' : '') + '" data-cn-char="' + esc(w[0]) + '">' +
         '<div class="cn-char-main">' + esc(w[0]) + '</div><div class="cn-char-pinyin">' + esc(w[1]) + '</div>' +
         '<div class="cn-char-meta">部首：' + esc(w[2]) + '</div><div class="cn-char-words">组词：' + esc(w[3]) + '</div>' +
-        '<div class="cn-char-example">' + esc(w[4]) + '</div><div class="cn-char-actions">' +
+        '<div class="cn-char-example">' + example + '</div><div class="cn-char-actions">' +
         '<button class="cn-mini-btn" type="button" data-cn-speak="' + esc(w[0]) + '">🔊 听读</button>' +
         '<button class="cn-mini-btn ' + (done ? 'done' : '') + '" type="button" data-cn-master="' + esc(w[0]) + '">' + (done ? '✓ 已认识' : '标记认识') + '</button>' +
         '<button class="cn-mini-btn ' + (inVocab ? 'on' : '') + '" type="button" data-cn-vocab="' + esc(w[3]) + '">' + (inVocab ? '✓ 生词本' : '＋ 生词') + '</button></div></article>';
@@ -133,7 +194,8 @@
     const chunks = unitChunks();
     const inUnit = unitIndex >= 0 && chunks[unitIndex];
     const scope = inUnit ? unitName(unitIndex) + " · " : "";
-    $("#cnCount").textContent = scope + "显示 " + rows.length + "/" + currentWords().length + " 字 · 已认识 " + saved.mastered.length + " 个 · 生词本 " + saved.vocab.length + " 个";
+    const masteredHere = visibleWords().filter((w) => masteredSet.has(w[0])).length;
+    $("#cnCount").textContent = scope + "显示 " + rows.length + "/" + currentWords().length + " 字 · 已认识 " + masteredHere + " 个 · 生词本 " + saved.vocab.length + " 个";
   }
   function renderSentences() {
     const list = $("#cnSentenceList");
@@ -174,7 +236,7 @@
     else if (activeTab === "vocab") renderVocab();
   }
   function toggleCardVocab(word) {
-    const source = currentWords().find((w) => w[3] === word);
+    const source = visibleWords().find((w) => w[3] === word) || currentWords().find((w) => w[3] === word);
     const exists = saved.vocab.find((v) => v.w === word);
     if (exists) {
       saved.vocab = saved.vocab.filter((v) => v.w !== word);
@@ -243,6 +305,11 @@
     if (Number.isInteger(g) && g >= 1 && g <= 6) {
       const hit = (gradeData[g] || []).find((w) => w[0] === char);
       if (hit) return { word: hit, grade: g };
+    }
+    // 教材生字（写字表）也要能从详情页打开
+    const bookHit = textbookWords().find((w) => w[0] === char);
+    if (bookHit) {
+      return { word: bookHit, grade: Number.isInteger(g) && g >= 1 && g <= 6 ? g : (CN_BOOK ? CN_BOOK.grade : 5) };
     }
     for (let i = 1; i <= 6; i += 1) {
       const hit = (gradeData[i] || []).find((w) => w[0] === char);
@@ -399,7 +466,7 @@
     $("#cnpPinyin").textContent = w[1];
     $("#cnpRadical").textContent = w[2];
     $("#cnpWord").textContent = w[3];
-    $("#cnpExample").textContent = w[4] ? "例句：" + w[4] : "";
+    $("#cnpExample").textContent = w[4] ? "例句：" + w[4] : (w[5] ? "课文：" + w[5] : "");
     syncCharActions();
     loadCharStrokes(w[0]);
   }
@@ -463,6 +530,8 @@
     const pool = shuffle(currentWords());
     quiz = {
       grade: currentGrade,
+      term: currentTerm,
+      mode: currentMode(),
       items: pool.slice(0, Math.min(QUIZ_LENGTH, pool.length)).map((w) => makeQuizItem(w, pool)),
       index: 0,
       score: 0,
@@ -524,7 +593,7 @@
     const nextBtn = $("#cnQuizNext");
     const stats = $("#cnQuizStats");
     if (!title || !meta || !question || !optionsBox || !feedback || !nextBtn) return;
-    if (!quiz || quiz.grade !== currentGrade || !quiz.items.length) startQuiz();
+    if (!quiz || quiz.grade !== currentGrade || quiz.term !== currentTerm || quiz.mode !== currentMode() || !quiz.items.length) startQuiz();
     if (stats) {
       stats.textContent = "已闯关 " + saved.quiz.plays + " 次 · 历史最佳 " + saved.quiz.best + " 分 · 累计正确 " + saved.quiz.correct + "/" + saved.quiz.total;
     }
@@ -612,15 +681,54 @@
     $("#cnPromptText").textContent = "想一想这个词语或句式的意思，再写一个完整、通顺的句子。";
     $("#cnAnswer").value = "";
   }
+  let lastRenderGrade = 0;
+  let lastRenderTerm = "";
   function renderChineseZone() {
-    const gradeSelect = $("#gradeSelect");
-    currentGrade = Math.max(1, Math.min(6, Number(gradeSelect ? gradeSelect.value : 1) || 1));
+    currentGrade = selectedGrade();
+    currentTerm = readTerm();
+    // 只在年级或册次真的变了才重置单元选择 / 闯关，返回详情页不打断当前进度
+    if (currentGrade !== lastRenderGrade || currentTerm !== lastRenderTerm) {
+      unitIndex = -1;
+      quiz = null;
+    }
+    lastRenderGrade = currentGrade;
+    lastRenderTerm = currentTerm;
     loadState();
     if (unitIndex >= unitChunks().length) unitIndex = -1;
-    $("#chineseGradeNote").textContent = "人教版学习方向 · " + gradeName(currentGrade) + " · 基础练习";
+    syncTermUI();
+    const bookMode = isTextbookMode();
+    const gradeNote = $("#chineseGradeNote");
+    if (gradeNote) {
+      gradeNote.textContent = bookMode
+        ? CN_BOOK.short + " · " + gradeName(currentGrade) + "上册 · " + CN_BOOK.units + " 单元 / " + CN_BOOK.lessons + " 课"
+        : "人教版学习方向 · " + gradeName(currentGrade) + currentTerm + "册 · 基础练习";
+    }
+    const intro = $("#cnIntroText");
+    if (intro) {
+      intro.textContent = bookMode
+        ? "跟随《" + CN_BOOK.name + "》按单元学习，左下角可切换上册 / 下册；进度保存在当前设备。"
+        : "跟随左下角年级与册次切换内容，练习进度保存在当前设备。";
+    }
+    const disclaimer = $("#cnDisclaimer");
+    if (disclaimer) {
+      disclaimer.textContent = bookMode
+        ? "内容说明：生字取自《涂重点》语文五年级上册书末写字表（一类生字 " + CN_BOOK.chars
+          + " 个），组词优先采用书末词语表原词；部首、补充组词与课文出处为配合认读整理，未编造课文原句。本专区不是教材电子版。"
+        : "内容说明：本册暂无配套教材，展示通用同步练习示例，并非人民教育出版社完整官方生字表或课文汇编。例句为原创练习内容；导入下册教材后会优先按教材单元展示。";
+    }
     showTab(activeTab);
   }
   document.addEventListener("click", (event) => {
+    const termBtn = event.target.closest("[data-cn-term]");
+    if (termBtn) {
+      currentTerm = termBtn.dataset.cnTerm === TERM_DOWN ? TERM_DOWN : TERM_UP;
+      try { localStorage.setItem(TERM_KEY, currentTerm); } catch (_) { /* 隐私模式可能不可用 */ }
+      unitIndex = -1;
+      quiz = null;
+      syncTermUI();
+      if (location.hash.startsWith("#/chinese")) renderChineseZone();
+      return;
+    }
     const tab = event.target.closest("[data-cn-tab]");
     if (tab) { showTab(tab.dataset.cnTab); return; }
     const practiceModeBtn = event.target.closest("[data-cn-practice]");
@@ -634,7 +742,7 @@
     const card = event.target.closest(".cn-char-card");
     if (card && !event.target.closest("button")) {
       const ch = card.dataset.cnChar;
-      const w = currentWords().find((x) => x[0] === ch);
+      const w = visibleWords().find((x) => x[0] === ch) || currentWords().find((x) => x[0] === ch);
       if (w) {
         location.hash = "#/chinese/char?c=" + encodeURIComponent(ch) + "&g=" + currentGrade;
         return;
@@ -680,6 +788,9 @@
     if (event.target && event.target.id === "cnSearch") renderActive();
   });
   document.addEventListener("DOMContentLoaded", () => {
+    currentGrade = selectedGrade();
+    currentTerm = readTerm();
+    syncTermUI();
     const gradeSelect = $("#gradeSelect");
     if (gradeSelect) gradeSelect.addEventListener("change", () => {
       if (location.hash.startsWith("#/chinese")) renderChineseZone();

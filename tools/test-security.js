@@ -71,13 +71,15 @@ if (fs.existsSync(wbPath)) {
 }
 
 console.log("\n[3] 三端一致性与缓存登记");
+const srcVersion = (read(path.join(root, "index.html")).match(/const APP_VERSION = "([^"]+)"/) || [])[1];
 for (const [label, dir] of [["发布副本", pub], ["桌面副本", desk]]) {
   const other = path.join(dir, "classroom.js");
   ok(fs.existsSync(other) && read(other) === js, label + " classroom.js 与源码逐字节一致");
   const sw = read(path.join(dir, "sw.js"));
   ok(sw.includes('"./classroom.js"'), label + " 缓存清单登记了 classroom.js");
   const html = read(path.join(dir, "index.html"));
-  ok(html.includes('const APP_VERSION = "1.8.2"'), label + " APP_VERSION 已升到 1.8.2");
+  ok(Boolean(srcVersion) && html.includes('const APP_VERSION = "' + srcVersion + '"'),
+    label + " APP_VERSION 与源码一致（" + srcVersion + "）");
 }
 
 console.log("\n══════════════════════════════════════════════");

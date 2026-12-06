@@ -2938,6 +2938,11 @@
   .side-grade .grade-select { width: 100%; height: 42px; padding: 0 32px 0 14px; font-size: 14.5px; }
   .side-grade::after { right: 14px; }
   .side-note { margin: 9px 0 0 4px; font-size: 10.5px; line-height: 1.6; color: var(--muted); }
+  .side-group.side-term { margin-top: 10px; padding-top: 10px; }
+  .term-picker { display: flex; gap: 6px; padding: 4px; border: 1px solid var(--line); border-radius: 14px; background: rgba(255, 255, 255, .72); }
+  .term-btn { flex: 1; min-height: 34px; padding: 5px 4px; border-radius: 10px; color: var(--muted); font-size: 12px; font-weight: 800; white-space: nowrap; }
+  .term-btn.active { color: #fff; background: linear-gradient(135deg, #F0A35A, #E8734A); box-shadow: 0 3px 0 #C85F3C; }
+  .term-btn:not(.active):hover { background: #FFF3E7; color: #A66B42; }
   .side-foot { padding-top: 12px; border-top: 1px dashed rgba(176, 128, 92, .3); }
 
   /* ---------- 仪表盘快捷入口 ---------- */
@@ -3197,6 +3202,9 @@
   @media(prefers-reduced-motion:reduce){.wl-home-primary,.wl-home-secondary,.wl-home-shortcut{transition:none}}
 </style>
 <script src="math-problems.js" data-page-node-id="mpbank"></script>
+<script src="books-cn.js"></script>
+<script src="words-tzcn-a.js"></script>
+<script src="words-tzcn-b.js"></script>
 <script src="chinese-zone.js"></script>
 <script src="daily-workbench.js"></script>
 <script src="daily-fact.js"></script>
@@ -3362,6 +3370,15 @@
         </select>
       </div>
       <p class="side-note" id="sideProfileNote">进度按年级独立保存</p>
+    </div>
+
+    <div class="side-group side-term">
+      <p class="side-group-title">语文册次</p>
+      <div class="term-picker" role="group" aria-label="语文上册 / 下册切换">
+        <button class="term-btn active" type="button" data-cn-term="上" aria-pressed="true">📗 上册</button>
+        <button class="term-btn" type="button" data-cn-term="下" aria-pressed="false">📘 下册</button>
+      </div>
+      <p class="side-note" id="sideTermNote">五年级上册 · 涂重点教材</p>
     </div>
 
     <div class="side-foot">
@@ -4049,7 +4066,7 @@
     </div>
     <div class="chinese-intro">
       <div class="chinese-intro-icon">✏️</div>
-      <div><h2>每天认识几个字，写出自己的好句子</h2><p>跟随左侧年级切换内容，练习进度保存在当前设备。</p></div>
+      <div><h2>每天认识几个字，写出自己的好句子</h2><p id="cnIntroText">跟随左侧年级切换内容，练习进度保存在当前设备。</p></div>
     </div>
     <div class="chinese-tabs" role="tablist" aria-label="语文学习内容">
       <button class="chinese-tab active" type="button" data-cn-tab="characters" role="tab" aria-selected="true">🧩 生字学习</button>
@@ -4062,7 +4079,7 @@
       <span class="chinese-count" id="cnCount">正在准备内容…</span>
     </div>
     <div id="cnCharacters" class="chinese-panel">
-      <div class="chinese-tip">点汉字卡片进入生字详情页，查看拼音、部首、组词和笔顺动画；卡片上的按钮仍可直接听读、标记或收词。</div>
+      <div class="chinese-tip" id="cnUnitNote">点汉字卡片进入生字详情页，查看拼音、部首、组词和笔顺动画；卡片上的按钮仍可直接听读、标记或收词。</div>
       <div class="cn-unit-bar" id="cnUnitBar" role="tablist" aria-label="生字单元"></div>
       <div class="chinese-card-grid" id="cnCharacterGrid"></div>
     </div>
@@ -4118,7 +4135,7 @@
       <div class="cn-vocab-list" id="cnVocabList"></div>
       <p class="chinese-save-note" id="cnVocabNote" aria-live="polite"></p>
     </div>
-    <p class="chinese-disclaimer">内容说明：本专区首版提供人教版年级学习方向的基础练习示例，并非人民教育出版社完整官方生字表或课文汇编。例句为原创练习内容。</p>
+    <p class="chinese-disclaimer" id="cnDisclaimer">内容说明：本专区首版提供人教版年级学习方向的基础练习示例，并非人民教育出版社完整官方生字表或课文汇编。例句为原创练习内容。</p>
   </section>
 
   <!-- ================= 语文生字详情页 ================= -->
@@ -4493,6 +4510,7 @@
         <details class="settings-details" data-page-node-id="K8QJd3vEPOSb9zBVCAuwvr">
           <summary data-page-node-id="DTaZjApUbAjDGpqFDTiYVE">更新日志</summary>
           <ul class="settings-log" data-page-node-id="lV1seutVizr6L3baCdKIGt">
+            <li><b>v1.9</b> 语文加入《涂重点 · 五年级上册》教材（8 单元 / 25 课 / 218 个一类生字），左下角可切换语文上册 / 下册</li>
             <li><b>v1.6</b> 登录可接入人机验证（Cap）：设置页填好自建实例后，获取验证码和提交登录都要先过一道验证</li>
             <li><b>v1.5</b> 错题试卷：数学错题 + 英语错词汇总成一张卷子，在线作答自动判分，也能打印出来用笔写</li>
             <li><b>v1.4</b> 左侧导航三端响应式布局、学习进度仪表盘、数学解题挑战、AI 讲题老师</li>
@@ -4835,7 +4853,7 @@
   let TOTAL_WORDS = 0;
   let GOAL = 10;
   // 应用版本：显示在设置页「关于」，改动较大时手动加一
-  const APP_VERSION = "1.8.2";
+  const APP_VERSION = "1.9.0";
   let dataReady = false;
   let wordDataFailed = false;
 

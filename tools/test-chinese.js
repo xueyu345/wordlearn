@@ -96,6 +96,11 @@ class Doc {
       const el = new El("div", this, id);
       this.registry.set(id, el);
     });
+    this.termButtons = ["上", "下"].map((termName) => {
+      const btn = new El("button", this);
+      btn.dataset.cnTerm = termName;
+      return btn;
+    });
     const view = this.registry.get("view-dashboard");
     const workbench = new El("section", this);
     workbench.className = "wl-workbench";
@@ -122,6 +127,7 @@ class Doc {
         return b;
       });
     }
+    if (sel === "[data-cn-term]") return this.termButtons;
     return [];
   }
   createElement(tag) { return new El(tag, this); }
@@ -185,9 +191,12 @@ const savedOf = (grade) => {
 
 console.log("\n[1] 模块加载");
 let loadOk = true;
-try { load("chinese-zone.js"); load("daily-fact.js"); }
+try {
+  load("books-cn.js"); load("words-tzcn-a.js"); load("words-tzcn-b.js");
+  load("chinese-zone.js"); load("daily-fact.js");
+}
 catch (e) { loadOk = false; console.log("  加载异常：" + e.message + "\n" + (e.stack || "").split("\n").slice(0, 4).join("\n")); }
-ok(loadOk, "chinese-zone.js / daily-fact.js 都能执行，无运行时异常");
+ok(loadOk, "语文教材数据 / chinese-zone.js / daily-fact.js 都能执行，无运行时异常");
 ok(typeof windowObj.renderChineseZone === "function", "语文专区已挂载 renderChineseZone");
 
 console.log("\n[2] 生字卡与一键收词");
@@ -314,6 +323,59 @@ ok(src.includes('const CHINESE_KEY_PREFIX = "wordlearn.chinese.v1."'), "语文�
 ok(/key\.indexOf\(CHINESE_KEY_PREFIX\) !== 0\) continue/.test(src), "导出备份会带上语文档案");
 ok(/Object\.keys\(payload\.profiles\)[\s\S]{0,200}CHINESE_KEY_PREFIX/.test(src), "导入备份会恢复语文档案");
 ok(/doomed\.push\(key\)[\s\S]{0,120}CHINESE_KEY_PREFIX/.test(src) || /CHINESE_KEY_PREFIX\) === 0\) doomed/.test(src), "换账号清理会清掉语文档案");
+
+console.log("\n[8] 语文教材《涂重点》与上下册切换");
+const book = windowObj.CN_BOOKS && windowObj.CN_BOOKS[0];
+const tzUnits = [].concat(windowObj.TZCN_UNITS_A || [], windowObj.TZCN_UNITS_B || []);
+ok(Boolean(book) && book.id === "tuzhongdian", "语文教材元数据已注册「涂重点」");
+ok(Boolean(book) && book.grade === 5 && book.term === "上", "教材标注五年级上册");
+ok(tzUnits.length === 8, "生字数据分 8 个真实单元");
+ok(tzUnits.reduce((n, u) => n + u.lessons.length, 0) === 25, "目录覆盖 25 篇课文");
+ok(Boolean(book) && tzUnits.reduce((n, u) => n + u.words.length, 0) === book.chars, "写字表一类生字数量与元数据一致");
+ok(tzUnits.every((u) => u.theme && u.focus && u.lessons.length && u.words.length), "每个单元都有主题、学习要点、课文与生字");
+ok(tzUnits.every((u) => u.words.every((w) => w.length === 6 && w[0] && w[1] && w[2] && w[3] && w[5])), "每个生字都有字 / 拼音 / 部首 / 组词 / 课文出处");
+ok(Boolean(book) && book.outline.length === 8 && book.outline.every((o, i) => o.unit === i + 1 && o.theme === tzUnits[i].theme), "教材 outline 与生字分片逐单元对齐");
+
+const swSrc = fs.readFileSync(path.join(root, "sw.js"), "utf8");
+["books-cn.js", "words-tzcn-a.js", "words-tzcn-b.js"].forEach((file) => {
+  ok(html.includes('<script src="' + file + '"></script>'), "index.html 加载 " + file);
+  ok(swSrc.includes('"./' + file + '"'), "Service Worker 预缓存 " + file);
+});
+ok(html.includes('data-cn-term="上"') && html.includes('data-cn-term="下"'), "左下角有上册 / 下册切换按钮");
+
+click({ "[data-cn-tab]": { dataset: { cnTab: "characters" } } });
+$("gradeSelect").value = "5";
+localStorage.setItem("wordlearn.chinese.term.v1", "上");
+windowObj.renderChineseZone();
+const bookGrid = $("cnCharacterGrid").innerHTML;
+ok((bookGrid.match(/cn-char-card/g) || []).length === book.chars, "五年级上册渲染教材全部一类生字");
+ok($("cnUnitBar").innerHTML.includes("万物有灵") && $("cnUnitBar").innerHTML.includes("读书明智"), "单元栏显示真实单元主题而非每 8 字切分");
+ok($("chineseGradeNote").textContent.includes("涂重点") && $("chineseGradeNote").textContent.includes("8 单元 / 25 课"), "顶部标注教材名与规模");
+ok($("cnUnitNote").textContent.includes("涂重点"), "单元提示说明教材来源");
+ok($("cnDisclaimer").textContent.includes("写字表"), "内容说明标注生字来自写字表");
+ok(bookGrid.includes("课文："), "教材生字卡显示课文出处，不编造例句");
+ok($("cnCount").textContent.includes("/" + book.chars + " 字"), "计数以教材字表为准");
+
+click({ "[data-cn-unit]": { dataset: { cnUnit: "0" } } });
+ok(($("cnCharacterGrid").innerHTML.match(/cn-char-card/g) || []).length === tzUnits[0].words.length, "切到第一单元只显示该单元生字");
+ok($("cnUnitNote").textContent.includes("桂花雨"), "单元提示列出本单元课文");
+click({ "[data-cn-unit]": { dataset: { cnUnit: "-1" } } });
+
+click({ "[data-cn-term]": { dataset: { cnTerm: "下" } } });
+ok(localStorage.getItem("wordlearn.chinese.term.v1") === "下", "册次写入本地存储");
+ok(($("cnCharacterGrid").innerHTML.match(/cn-char-card/g) || []).length === 16, "下册回到通用同步示例 16 字");
+ok($("chineseGradeNote").textContent.includes("下册"), "顶部标注下册");
+ok($("cnDisclaimer").textContent.includes("暂无配套教材"), "下册如实说明暂无配套教材");
+ok(document.termButtons.find((b) => b.dataset.cnTerm === "下").classList.contains("active"), "下册按钮高亮");
+
+click({ "[data-cn-term]": { dataset: { cnTerm: "上" } } });
+ok(($("cnCharacterGrid").innerHTML.match(/cn-char-card/g) || []).length === book.chars, "切回上册恢复教材生字");
+ok(document.termButtons.find((b) => b.dataset.cnTerm === "上").classList.contains("active"), "上册按钮高亮");
+
+windowObj.renderChineseCharPage("欣", "5");
+ok($("cnpChar").textContent === "欣", "生字详情页能打开教材写字表里的字");
+ok($("cnpExample").textContent.includes("课文："), "详情页展示课文出处");
+ok(errors.length === 0, "教材与册次切换全程无 console.error / 异常");
 
 console.log("\n══════════════════════════════════════════════");
 console.log("通过 " + passed + " / " + (passed + failed));
