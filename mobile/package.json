@@ -1,0 +1,21 @@
+{
+  "name": "study-hub-mobile",
+  "version": "1.9.0",
+  "private": true,
+  "description": "知小兜 iOS 打包工程（Capacitor 壳 + 本地网页资源）",
+  "scripts": {
+    "sync:web": "node tools/copy-web.js",
+    "sync": "npm run sync:web && cap sync ios",
+    "open:ios": "cap open ios",
+    "assets": "capacitor-assets generate --ios"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.3.7",
+    "@capacitor/core": "8.3.7",
+    "@capacitor/ios": "8.3.7"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "4.0.0",
+    "@capacitor/cli": "8.3.7"
+  }
+}

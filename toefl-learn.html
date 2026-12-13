@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TOEFL 单词学习</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+  <style>
+    :root {
+      --bg: #F0F7FF;
+      --surface: #FFFFFF;
+      --ink: #1A365D;
+      --muted: #4A5568;
+      --line: #E2E8F0;
+      --blue: #3182CE;
+      --blue-deep: #2B6CB0;
+      --mint: #38B2AC;
+      --red: #E53E3E;
+      --green: #38A169;
+      --shadow: 0 14px 36px rgba(49, 130, 206, .10);
+      --radius: 26px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    [hidden] { display: none !important; }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    /* ---------- Views ---------- */
+    .view { display: none; }
+    .view.active { display: block; animation: fadeIn 0.3s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* ---------- Home ---------- */
+    .home {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      min-height: 70vh;
+    }
+
+    @media (max-width: 1199px) {
+      .home { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 32px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .progress-ring {
+      position: relative;
+      width: 160px;
+      height: 160px;
+      margin-bottom: 24px;
+    }
+
+    .progress-ring svg {
+      transform: rotate(-90deg);
+      width: 100%;
+      height: 100%;
+    }
+
+    .progress-ring circle {
+      fill: none;
+      stroke-width: 12;
+    }
+
+    .progress-ring .bg { stroke: #E2E8F0; }
+    .progress-ring .progress {
+      stroke: var(--mint);
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.5s ease;
+    }
+
+    .progress-text {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+    }
+
+    .progress-text .number {
+      font-size: 42px;
+      font-weight: 900;
+      color: var(--ink);
+    }
+
+    .progress-text .label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .home-info {
+      text-align: center;
+    }
+
+    .home-info h1 {
+      font-size: 28px;
+      margin-bottom: 8px;
+    }
+
+    .home-info p {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 24px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 48px;
+      padding: 0 32px;
+      border-radius: 16px;
+      font-weight: 800;
+      font-size: 16px;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+      user-select: none;
+    }
+
+    .btn:hover { transform: translateY(-2px); }
+    .btn:active { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.5; cursor: default; transform: none; }
+
+    .btn-primary {
+      color: #fff;
+      background: linear-gradient(135deg, var(--blue), #2C5282);
+      box-shadow: 0 6px 0 #2A4365, 0 12px 22px rgba(42, 67, 101, .22);
+    }
+
+    .btn-soft {
+      color: #4A5568;
+      background: #EBF8FF;
+      box-shadow: 0 5px 0 #BEE3F8;
+    }
+
+    .btn-danger {
+      color: #fff;
+      background: linear-gradient(135deg, var(--red), #C53030);
+      box-shadow: 0 6px 0 #9B2C2C, 0 12px 22px rgba(155, 44, 44, .22);
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    /* ---------- Week Streak ---------- */
+    .week-streak {
+      margin-top: 32px;
+      padding: 20px;
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .week-streak h3 {
+      font-size: 16px;
+      margin-bottom: 16px;
+    }
+
+    .week-dots {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .day-dot {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot-face {
+      width: 32px;
+      height: 32px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #EDF2F7;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 900;
+      border: 2px solid transparent;
+      transition: all 0.3s ease;
+    }
+
+    .day-dot.done .dot-face { background: var(--mint); }
+    .day-dot.today .dot-face { border-color: var(--blue); }
+    .day-dot.done.today .dot-face { background: var(--mint); border-color: var(--blue); }
+
+    .day-dot small {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .day-dot.today small { color: var(--blue-deep); }
+
+    /* ---------- Learn View ---------- */
+    .learn-card {
+      max-width: 600px;
+      margin: 40px auto;
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 40px;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+
+    .word-display {
+      margin-bottom: 32px;
+    }
+
+    .word-display .word {
+      font-size: 48px;
+      font-weight: 900;
+      margin-bottom: 8px;
+    }
+
+    .word-display .ipa {
+      font-size: 20px;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .word-display .pos {
+      display: inline-block;
+      padding: 4px 12px;
+      background: #EBF8FF;
+      color: #2B6CB0;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 16px;
+    }
+
+    .word-display .zh {
+      font-size: 24px;
+      color: var(--ink);
+      margin-bottom: 20px;
+    }
+
+    .word-display .en {
+      font-size: 16px;
+      color: var(--muted);
+      line-height: 1.6;
+      margin-bottom: 8px;
+      font-style: italic;
+    }
+
+    .word-display .cn {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .word-display .review-tag {
+      display: inline-block;
+      padding: 4px 12px;
+      background: #BEE3F8;
+      color: var(--blue-deep);
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+
+    .learn-actions {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+    }
+
+    .learn-actions .btn {
+      flex: 1;
+      max-width: 200px;
+    }
+
+    /* ---------- Quiz View ---------- */
+    .quiz-card {
+      max-width: 600px;
+      margin: 40px auto;
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 40px;
+      box-shadow: var(--shadow);
+    }
+
+    .quiz-card h2 {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .quiz-item {
+      margin-bottom: 24px;
+      padding: 20px;
+      background: #F7FAFC;
+      border-radius: 16px;
+    }
+
+    .quiz-item .word {
+      font-size: 24px;
+      font-weight: 900;
+      margin-bottom: 12px;
+    }
+
+    .quiz-item .options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .quiz-item .option {
+      padding: 16px;
+      background: #fff;
+      border: 2px solid var(--line);
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 700;
+      transition: all 0.18s ease;
+    }
+
+    .quiz-item .option:hover {
+      border-color: var(--blue);
+      background: #EBF8FF;
+    }
+
+    .quiz-item .option.correct {
+      background: #F0FFF4;
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    .quiz-item .option.wrong {
+      background: #FFF5F5;
+      border-color: var(--red);
+      color: var(--red);
+    }
+
+    /* ---------- Wrong Words View ---------- */
+    .wrong-words {
+      max-width: 800px;
+      margin: 40px auto;
+    }
+
+    .wrong-words h2 {
+      margin-bottom: 16px;
+    }
+
+    .wrong-words .description {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 24px;
+      line-height: 1.6;
+    }
+
+    .wrong-list {
+      max-height: 60vh;
+      overflow-y: auto;
+      padding-right: 8px;
+    }
+
+    .wrong-item {
+      background: var(--surface);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .wrong-item .word-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .wrong-item .word {
+      font-size: 24px;
+      font-weight: 900;
+    }
+
+    .wrong-item .meta {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .wrong-item .details {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .wrong-item .details strong {
+      color: var(--ink);
+    }
+
+    .wrong-item .streak {
+      display: inline-block;
+      padding: 4px 10px;
+      background: #EBF8FF;
+      color: #2B6CB0;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 800;
+      margin-top: 8px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--muted);
+    }
+
+    .empty-state .emoji {
+      font-size: 64px;
+      margin-bottom: 16px;
+    }
+
+    /* ---------- Navigation ---------- */
+    .nav {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .nav-btn {
+      padding: 10px 20px;
+      background: #fff;
+      border: 2px solid var(--line);
+      border-radius: 99px;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .nav-btn:hover {
+      border-color: var(--blue);
+      background: #EBF8FF;
+    }
+
+    .nav-btn.active {
+      background: var(--blue);
+      color: #fff;
+      border-color: var(--blue);
+    }
+
+    /* ---------- Check-in Page ---------- */
+    .checkin-container {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .checkin-container h2 {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .checkin-form {
+      margin-bottom: 24px;
+    }
+
+    .checkin-form label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .checkin-form input {
+      width: 100%;
+      max-width: 400px;
+      height: 48px;
+      padding: 0 16px;
+      border: 2px solid var(--line);
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 700;
+      background: #fff;
+    }
+
+    .checkin-form input:focus {
+      outline: none;
+      border-color: var(--blue);
+    }
+
+    .card-preview {
+      margin: 24px auto;
+      max-width: 540px;
+      background: #f5f5f5;
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 300px;
+    }
+
+    .card-preview canvas {
+      max-width: 100%;
+      height: auto;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+    }
+
+    .checkin-actions {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      margin-top: 24px;
+    }
+
+    .checkin-actions .btn {
+      flex: 1;
+      max-width: 240px;
+    }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 640px) {
+      .container { padding: 12px; }
+      .card { padding: 24px; }
+      .progress-ring { width: 120px; height: 120px; }
+      .progress-text .number { font-size: 32px; }
+      .word-display .word { font-size: 36px; }
+      .learn-actions { flex-direction: column; }
+      .learn-actions .btn { max-width: 100%; }
+      .quiz-item .options { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Navigation -->
+    <nav class="nav">
+      <button class="nav-btn active" data-view="home">首页</button>
+      <button class="nav-btn" data-view="wrong">错题本</button>
+      <button class="nav-btn" data-view="checkin">打卡</button>
+    </nav>
+
+    <!-- Home View -->
+    <div id="home-view" class="view active">
+      <div class="home">
+        <div class="card">
+          <div class="progress-ring">
+            <svg>
+              <circle class="bg" cx="80" cy="80" r="70"></circle>
+              <circle class="progress" cx="80" cy="80" r="70" stroke-dasharray="440" stroke-dashoffset="440"></circle>
+            </svg>
+            <div class="progress-text">
+              <div class="number" id="today-count">0</div>
+              <div class="label">今日</div>
+            </div>
+          </div>
+          <div class="home-info">
+            <h1>开始学习</h1>
+            <p id="today-status">今天还没有学习</p>
+            <button class="btn btn-primary" id="start-btn">开始背词</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="home-info">
+            <h1>错题本</h1>
+            <p id="wrong-count">0 个待掌握的词</p>
+            <button class="btn btn-soft" id="wrong-btn">查看错题</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="week-streak">
+        <h3>本周打卡</h3>
+        <div class="week-dots" id="week-dots"></div>
+      </div>
+    </div>
+
+    <!-- Learn View -->
+    <div id="learn-view" class="view">
+      <div class="learn-card">
+        <div class="word-display">
+          <div class="review-tag" id="review-tag" hidden>复习</div>
+          <div class="word" id="learn-word">ability</div>
+          <div class="ipa" id="learn-ipa">/əˈbɪləti/</div>
+          <div class="pos" id="learn-pos">n.</div>
+          <div class="zh" id="learn-zh">能力，才能</div>
+          <div class="en" id="learn-en">She has the ability to solve problems.</div>
+          <div class="cn" id="learn-cn">她有解决问题的能力。</div>
+        </div>
+        <div class="learn-actions">
+          <button class="btn btn-danger" id="dont-know-btn">不认识</button>
+          <button class="btn btn-primary" id="know-btn">认识</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quiz View -->
+    <div id="quiz-view" class="view">
+      <div class="quiz-card">
+        <h2>小测</h2>
+        <div id="quiz-container"></div>
+        <div class="btn-group" style="justify-content: center;">
+          <button class="btn btn-primary" id="submit-quiz-btn">提交</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Wrong Words View -->
+    <div id="wrong-view" class="view">
+      <div class="wrong-words">
+        <h2>错题本</h2>
+        <p class="description">
+          按记忆曲线第 1、2、4、7、15 天再复习，5 次都对就移出
+        </p>
+        <div class="wrong-list" id="wrong-list"></div>
+      </div>
+    </div>
+
+    <!-- Check-in View -->
+    <div id="checkin-view" class="view">
+      <div class="checkin-container">
+        <h2>今日战绩卡</h2>
+        <div class="checkin-form">
+          <label>
+            <span>昵称（可选，最多12字）</span>
+            <input type="text" id="nickname-input" maxlength="12" placeholder="TOEFL 学习者">
+          </label>
+        </div>
+        <div class="card-preview" id="card-preview"></div>
+        <div class="checkin-actions">
+          <button class="btn btn-primary" id="save-card-btn">保存战绩卡</button>
+          <button class="btn btn-soft" id="copy-text-btn">复制打卡文案</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="words-toefl.js"></script>
+  <script>
+    (() => {
+      "use strict";
+
+      // ==================== 配置 ====================
+      const DAILY_GOAL = 10; // 每天学习的单词数
+      const REVIEW_INTERVALS = [1, 2, 4, 7, 15]; // 复习间隔（天）
+      const MASTERY_COUNT = 5; // 连续答对多少次算掌握
+
+      // ==================== 状态管理 ====================
+      const STORAGE_KEY = "toefllearn_state.v1";
+
+      let state = {
+        currentWordIndex: 0,
+        todayLearned: 0,
+        todayReviewed: 0,
+        todayQuizDone: false,
+        todayDate: getTodayDate(),
+        weekStreak: {}, // 格式: { "2025-01-01": { learned: 7, reviewed: 5, quiz: true } }
+        words: {}, // 格式: { "ability": { interval: 0, streak: 0, nextReview: null, mastered: false, firstSeen: null } }
+        wrongWords: [], // 还没掌握的词（在错题本显示）
+        quizResults: [] // 今天的测验结果
+      };
+
+      // ==================== 工具函数 ====================
+      function getTodayDate() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      function addDays(dateStr, days) {
+        const d = new Date(dateStr);
+        d.setDate(d.getDate() + days);
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      function formatDate(dateStr) {
+        const d = new Date(dateStr);
+        return `${d.getMonth() + 1}月${d.getDate()}日`;
+      }
+
+      function shuffle(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+      }
+
+      // ==================== 存储与加载 ====================
+      function saveState() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      }
+
+      function loadState() {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          try {
+            const parsed = JSON.parse(saved);
+            state = { ...state, ...parsed };
+
+            // 检查是否是新的一天
+            if (state.todayDate !== getTodayDate()) {
+              state.todayDate = getTodayDate();
+              state.todayLearned = 0;
+              state.todayReviewed = 0;
+              state.todayQuizDone = false;
+              state.quizResults = [];
+            }
+          } catch (e) {
+            console.error("加载状态失败", e);
+          }
+        }
+      }
+
+      // ==================== 单词队列逻辑 ====================
+      function getTodayQueue() {
+        const today = getTodayDate();
+        const queue = [];
+        const allWords = WORDS.map(w => w.word);
+
+        // 1. 找出今天到期需要复习的词
+        const dueForReview = allWords.filter(word => {
+          const wordState = state.words[word];
+          return wordState && wordState.nextReview && wordState.nextReview <= today && !wordState.mastered;
+        });
+
+        // 2. 找出还没学过的词
+        const newWords = allWords.filter(word => !state.words[word]);
+
+        // 3. 找出今天已经学过但还没掌握的词（用于测验）
+        const learnedButNotMastered = allWords.filter(word => {
+          const wordState = state.words[word];
+          return wordState && !wordState.mastered && wordState.firstSeen;
+        });
+
+        // 排队：复习词优先，但至少留1个位置给新词
+        const reviewCount = Math.min(dueForReview.length, DAILY_GOAL - 1);
+        const newCount = DAILY_GOAL - reviewCount;
+
+        // 添加复习词
+        queue.push(...shuffle(dueForReview).slice(0, reviewCount));
+
+        // 添加新词
+        queue.push(...shuffle(newWords).slice(0, newCount));
+
+        // 如果不够，再从复习词补充
+        if (queue.length < DAILY_GOAL) {
+          const moreReview = dueForReview.filter(w => !queue.includes(w));
+          queue.push(...shuffle(moreReview).slice(0, DAILY_GOAL - queue.length));
+        }
+
+        return queue;
+      }
+
+      function getTodayQuizWords() {
+        const today = getTodayDate();
+        // 今天学过的词（包括新词和复习词）
+        const learnedToday = WORDS.filter(w => {
+          const wordState = state.words[w.word];
+          return wordState && wordState.firstSeen === today && !wordState.mastered;
+        });
+
+        return shuffle(learnedToday).slice(0, DAILY_GOAL);
+      }
+
+      // ==================== UI 更新 ====================
+      function updateHome() {
+        const queue = getTodayQueue();
+        const todayProgress = state.todayLearned + state.todayReviewed;
+        const percentage = Math.min(100, (todayProgress / DAILY_GOAL) * 100);
+        const circumference = 440;
+        const offset = circumference - (percentage / 100) * circumference;
+
+        document.querySelector('.progress-ring .progress').style.strokeDashoffset = offset;
+        document.getElementById('today-count').textContent = todayProgress;
+
+        const startBtn = document.getElementById('start-btn');
+        if (queue.length === 0) {
+          document.getElementById('today-status').textContent = '今天已学完！';
+          startBtn.disabled = true;
+          startBtn.textContent = '已完成';
+        } else {
+          document.getElementById('today-status').textContent = `还需学习 ${queue.length} 个词`;
+          startBtn.disabled = false;
+          startBtn.textContent = '开始背词';
+        }
+
+        // 更新错题本数量
+        const wrongCount = state.wrongWords.length;
+        document.getElementById('wrong-count').textContent = `${wrongCount} 个待掌握的词`;
+
+        // 更新本周打卡
+        updateWeekStreak();
+      }
+
+      function updateWeekStreak() {
+        const weekDots = document.getElementById('week-dots');
+        weekDots.innerHTML = '';
+
+        const today = new Date();
+        const dayNames = ['日', '一', '二', '三', '四', '五', '六'];
+
+        for (let i = 6; i >= 0; i--) {
+          const d = new Date(today);
+          d.setDate(today.getDate() - i);
+          const dateStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+          const isToday = i === 0;
+          const dayData = state.weekStreak[dateStr];
+          const isDone = dayData && (dayData.learned > 0 || dayData.reviewed > 0);
+
+          const dot = document.createElement('div');
+          dot.className = `day-dot ${isDone ? 'done' : ''} ${isToday ? 'today' : ''}`;
+          dot.innerHTML = `
+            <div class="dot-face">${isDone ? '✓' : ''}</div>
+            <small>${isToday ? '今天' : `周${dayNames[d.getDay()]}`}</small>
+          `;
+          weekDots.appendChild(dot);
+        }
+      }
+
+      function showView(viewId) {
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        document.getElementById(viewId).classList.add('active');
+
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.view === viewId);
+        });
+
+        if (viewId === 'wrong') {
+          updateWrongWords();
+        }
+      }
+
+      // ==================== 学习流程 ====================
+      let todayQueue = [];
+
+      function startLearning() {
+        todayQueue = getTodayQueue();
+        if (todayQueue.length === 0) {
+          alert('今天已学完！');
+          return;
+        }
+        state.currentWordIndex = 0;
+        showLearnWord();
+        showView('learn');
+      }
+
+      function showLearnWord() {
+        if (state.currentWordIndex >= todayQueue.length) {
+          // 完成学习，开始测验
+          startQuiz();
+          return;
+        }
+
+        const word = todayQueue[state.currentWordIndex];
+        const wordData = WORDS.find(w => w.word === word);
+        const wordState = state.words[word];
+
+        document.getElementById('learn-word').textContent = wordData.word;
+        document.getElementById('learn-ipa').textContent = wordData.ipa;
+        document.getElementById('learn-pos').textContent = wordData.pos;
+        document.getElementById('learn-zh').textContent = wordData.zh;
+        document.getElementById('learn-en').textContent = wordData.en;
+        document.getElementById('learn-cn').textContent = wordData.cn;
+
+        const reviewTag = document.getElementById('review-tag');
+        if (wordState && wordState.nextReview) {
+          reviewTag.hidden = false;
+        } else {
+          reviewTag.hidden = true;
+        }
+      }
+
+      function handleWordAnswer(known) {
+        const word = todayQueue[state.currentWordIndex];
+        const wordState = state.words[word] || {
+          interval: 0,
+          streak: 0,
+          nextReview: null,
+          mastered: false,
+          firstSeen: null
+        };
+
+        const today = getTodayDate();
+
+        if (!wordState.firstSeen) {
+          wordState.firstSeen = today;
+          state.todayLearned++;
+        } else {
+          state.todayReviewed++;
+        }
+
+        if (known) {
+          wordState.streak++;
+          if (wordState.streak >= MASTERY_COUNT) {
+            wordState.mastered = true;
+            wordState.nextReview = null;
+          } else {
+            const intervalIndex = Math.min(wordState.interval, REVIEW_INTERVALS.length - 1);
+            wordState.nextReview = addDays(today, REVIEW_INTERVALS[intervalIndex]);
+            wordState.interval = Math.min(wordState.interval + 1, REVIEW_INTERVALS.length - 1);
+          }
+        } else {
+          wordState.streak = 0;
+          wordState.interval = 0;
+          wordState.nextReview = addDays(today, 1);
+        }
+
+        state.words[word] = wordState;
+        updateWrongWordsList();
+        saveState();
+
+        state.currentWordIndex++;
+        showLearnWord();
+      }
+
+      // ==================== 测验流程 ====================
+      let quizWords = [];
+      let quizAnswers = {};
+
+      function startQuiz() {
+        quizWords = getTodayQuizWords();
+        if (quizWords.length === 0) {
+          completeDay();
+          return;
+        }
+
+        quizAnswers = {};
+        renderQuiz();
+        showView('quiz');
+      }
+
+      function renderQuiz() {
+        const container = document.getElementById('quiz-container');
+        container.innerHTML = '';
+
+        quizWords.forEach((wordData, index) => {
+          const item = document.createElement('div');
+          item.className = 'quiz-item';
+
+          const options = [wordData.zh];
+          const allWords = WORDS.filter(w => w.word !== wordData.word);
+          const randomOptions = shuffle(allWords).slice(0, 3).map(w => w.zh);
+          options.push(...randomOptions);
+          shuffle(options);
+
+          item.innerHTML = `
+            <div class="word">${wordData.word}</div>
+            <div class="options">
+              ${options.map(opt => `
+                <div class="option" data-word="${wordData.word}" data-answer="${opt}">${opt}</div>
+              `).join('')}
+            </div>
+          `;
+          container.appendChild(item);
+        });
+
+        container.querySelectorAll('.option').forEach(opt => {
+          opt.addEventListener('click', () => {
+            const word = opt.dataset.word;
+            const answer = opt.dataset.answer;
+            quizAnswers[word] = answer;
+
+            opt.parentElement.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+            opt.classList.add('selected');
+          });
+        });
+      }
+
+      function submitQuiz() {
+        if (Object.keys(quizAnswers).length < quizWords.length) {
+          alert('请完成所有题目');
+          return;
+        }
+
+        let correctCount = 0;
+
+        quizWords.forEach(wordData => {
+          const answer = quizAnswers[wordData.word];
+          const isCorrect = answer === wordData.zh;
+
+          if (isCorrect) {
+            correctCount++;
+            const wordState = state.words[wordData.word];
+            if (wordState) {
+              wordState.streak++;
+              if (wordState.streak >= MASTERY_COUNT) {
+                wordState.mastered = true;
+                wordState.nextReview = null;
+              } else {
+                const intervalIndex = Math.min(wordState.interval, REVIEW_INTERVALS.length - 1);
+                wordState.nextReview = addDays(getTodayDate(), REVIEW_INTERVALS[intervalIndex]);
+                wordState.interval = Math.min(wordState.interval + 1, REVIEW_INTERVALS.length - 1);
+              }
+              state.words[wordData.word] = wordState;
+            }
+          } else {
+            const wordState = state.words[wordData.word];
+            if (wordState) {
+              wordState.streak = 0;
+              wordState.interval = 0;
+              wordState.nextReview = addDays(getTodayDate(), 1);
+              state.words[wordData.word] = wordState;
+            }
+          }
+        });
+
+        state.quizResults = quizWords.map(w => ({
+          word: w.word,
+          correct: quizAnswers[w.word] === w.zh
+        }));
+
+        state.todayQuizDone = true;
+        updateWrongWordsList();
+        saveState();
+        completeDay();
+      }
+
+      function completeDay() {
+        const today = getTodayDate();
+        if (!state.weekStreak[today]) {
+          state.weekStreak[today] = { learned: state.todayLearned, reviewed: state.todayReviewed, quiz: true };
+        } else {
+          state.weekStreak[today].learned = state.todayLearned;
+          state.weekStreak[today].reviewed = state.todayReviewed;
+          state.weekStreak[today].quiz = true;
+        }
+        saveState();
+        showView('home');
+        updateHome();
+        alert(`今天的学习已完成！\n学习：${state.todayLearned} 个\n复习：${state.todayReviewed} 个`);
+      }
+
+      // ==================== 错题本 ====================
+      function updateWrongWordsList() {
+        state.wrongWords = Object.keys(state.words)
+          .filter(word => !state.words[word].mastered)
+          .map(word => ({ word, ...state.words[word] }));
+      }
+
+      function updateWrongWords() {
+        const list = document.getElementById('wrong-list');
+        list.innerHTML = '';
+
+        if (state.wrongWords.length === 0) {
+          list.innerHTML = `
+            <div class="empty-state">
+              <div class="emoji">🎉</div>
+              <p>太棒了！错题本是空的</p>
+            </div>
+          `;
+          return;
+        }
+
+        state.wrongWords.forEach(item => {
+          const wordData = WORDS.find(w => w.word === item.word);
+          if (!wordData) return;
+
+          const el = document.createElement('div');
+          el.className = 'wrong-item';
+          el.innerHTML = `
+            <div class="word-header">
+              <div class="word">${wordData.word}</div>
+              <div class="meta">${wordData.pos}</div>
+            </div>
+            <div class="details">
+              <strong>释义：</strong>${wordData.zh}<br>
+              <strong>例句：</strong>${wordData.en}<br>
+              <strong>翻译：</strong>${wordData.cn}
+            </div>
+            <div class="streak">连续答对：${item.streak}/${MASTERY_COUNT}</div>
+          `;
+          list.appendChild(el);
+        });
+      }
+
+      // ==================== 打卡功能 ====================
+      function renderCheckinCard() {
+        const canvas = document.createElement('canvas');
+        canvas.width = 540;
+        canvas.height = 300;
+        const ctx = canvas.getContext('2d');
+
+        // 背景
+        const gradient = ctx.createLinearGradient(0, 0, 540, 300);
+        gradient.addColorStop(0, '#3182CE');
+        gradient.addColorStop(1, '#2B6CB0');
+        ctx.fillStyle = gradient;
+        ctx.fillRect(0, 0, 540, 300);
+
+        // 文字
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 36px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('TOEFL 单词学习', 270, 80);
+
+        ctx.font = '24px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+        ctx.fillText(`今日学习：${state.todayLearned} 个`, 270, 150);
+        ctx.fillText(`今日复习：${state.todayReviewed} 个`, 270, 190);
+
+        const nickname = document.getElementById('nickname-input').value || 'TOEFL 学习者';
+        ctx.font = '20px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+        ctx.fillText(nickname, 270, 250);
+
+        document.getElementById('card-preview').innerHTML = '';
+        document.getElementById('card-preview').appendChild(canvas);
+      }
+
+      function saveCard() {
+        const canvas = document.querySelector('#card-preview canvas');
+        if (!canvas) {
+          alert('请先生成战绩卡');
+          return;
+        }
+
+        const link = document.createElement('a');
+        link.download = `toefl-checkin-${getTodayDate()}.png`;
+        link.href = canvas.toDataURL();
+        link.click();
+      }
+
+      function copyCheckinText() {
+        const nickname = document.getElementById('nickname-input').value || 'TOEFL 学习者';
+        const text = `🎓 TOEFL 单词学习打卡\n\n${nickname}\n📚 今日学习：${state.todayLearned} 个\n🔄 今日复习：${state.todayReviewed} 个\n📅 ${getTodayDate()}\n\n#TOEFL #英语学习 #单词`;
+
+        navigator.clipboard.writeText(text).then(() => {
+          alert('打卡文案已复制到剪贴板！');
+        }).catch(() => {
+          alert('复制失败，请手动复制');
+        });
+      }
+
+      // ==================== 初始化 ====================
+      function init() {
+        loadState();
+        updateHome();
+
+        // 导航
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          btn.addEventListener('click', () => showView(btn.dataset.view));
+        });
+
+        // 学习按钮
+        document.getElementById('start-btn').addEventListener('click', startLearning);
+        document.getElementById('wrong-btn').addEventListener('click', () => showView('wrong'));
+
+        // 学习操作
+        document.getElementById('know-btn').addEventListener('click', () => handleWordAnswer(true));
+        document.getElementById('dont-know-btn').addEventListener('click', () => handleWordAnswer(false));
+
+        // 测验
+        document.getElementById('submit-quiz-btn').addEventListener('click', submitQuiz);
+
+        // 打卡
+        document.getElementById('nickname-input').addEventListener('input', renderCheckinCard);
+        document.getElementById('save-card-btn').addEventListener('click', saveCard);
+        document.getElementById('copy-text-btn').addEventListener('click', copyCheckinText);
+
+        // 初始渲染打卡卡
+        renderCheckinCard();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>

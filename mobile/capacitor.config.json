@@ -1,0 +1,9 @@
+{
+  "appId": "com.sherwin.studyhub",
+  "appName": "知小兜",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "always",
+    "preferredContentMode": "mobile"
+  }
+}

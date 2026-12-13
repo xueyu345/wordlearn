@@ -32,6 +32,7 @@
    * 教材元数据在 books-cn.js（window.CN_BOOKS），每本用 dataVar 指定生字数据变量：
    *   人教一上 → CN_G1S_UNITS，人教一下 → CN_G1X_UNITS，
    *   人教二上 → CN_G2S_UNITS，人教二下 → CN_G2X_UNITS，
+   *   人教三上 → CN_G3S_UNITS，人教三下 → CN_G3X_UNITS，
    *   涂重点五上 → TZCN_UNITS（由 words-tzcn-a/b.js 的 _A / _B 拼成）。
    * 语文专区按「当前年级 + 上下册」自动匹配教材；未收录的年级/册次走通用示例。
    * 册次只切换语文专区的展示内容，进度仍按年级保存（键不变，旧数据零迁移）。

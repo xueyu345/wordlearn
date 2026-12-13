@@ -195,6 +195,7 @@ try {
   load("books-cn.js"); load("words-tzcn-a.js"); load("words-tzcn-b.js");
   load("words-cn-g1s.js"); load("words-cn-g1x.js");
   load("words-cn-g2s.js"); load("words-cn-g2x.js");
+  load("words-cn-g3s.js"); load("words-cn-g3x.js");
   load("chinese-zone.js"); load("daily-fact.js");
 }
 catch (e) { loadOk = false; console.log("  加载异常：" + e.message + "\n" + (e.stack || "").split("\n").slice(0, 4).join("\n")); }
@@ -377,8 +378,29 @@ ok(g2sUnits.every((u) => u.words.every((w) => w[3].includes(w[0]))), "二上组�
 ok(g2xUnits.every((u) => u.words.every((w) => w[3].includes(w[0]))), "二下组词均含本字");
 ok(g2sUnits.reduce((n, u) => n + u.lessons.length, 0) === 35 && g2xUnits.reduce((n, u) => n + u.lessons.length, 0) === 36, "二年级课文分组覆盖全部课次");
 
+// 三年级上下册（人教 2022 版）
+const g3sBook = windowObj.CN_BOOKS.find((b) => b.id === "renjiao-g3s");
+const g3xBook = windowObj.CN_BOOKS.find((b) => b.id === "renjiao-g3x");
+const g3sUnits = windowObj.CN_G3S_UNITS || [];
+const g3xUnits = windowObj.CN_G3X_UNITS || [];
+const g3sWords = g3sUnits.reduce((n, u) => n + u.words.length, 0);
+const g3xWords = g3xUnits.reduce((n, u) => n + u.words.length, 0);
+ok(Boolean(g3sBook) && g3sBook.grade === 3 && g3sBook.term === "上", "已注册人教三年级上册");
+ok(Boolean(g3xBook) && g3xBook.grade === 3 && g3xBook.term === "下", "已注册人教三年级下册");
+ok(g3sUnits.length === 8 && g3xUnits.length === 8, "三年级上下册各 8 个真实单元");
+ok(g3sWords === 430 && g3xWords === 405, "三年级上下册生字数量 430 / 405 张卡");
+ok(Boolean(g3sBook) && g3sWords === g3sBook.chars && Boolean(g3xBook) && g3xWords === g3xBook.chars, "三年级生字数量与元数据一致");
+ok(g3sUnits.every((u) => u.words.every((w) => w.length === 6 && w[0] && w[1] && w[2] && w[3] && w[5])), "三上每个生字都有字 / 拼音 / 部首 / 组词 / 出处");
+ok(g3xUnits.every((u) => u.words.every((w) => w.length === 6 && w[0] && w[1] && w[2] && w[3] && w[5])), "三下每个生字都有字 / 拼音 / 部首 / 组词 / 出处");
+ok(g3sUnits.every((u) => u.words.every((w) => w[1] && !/[A-Z]/.test(w[1]))), "三上拼音无字体加密大写残留");
+ok(g3xUnits.every((u) => u.words.every((w) => w[1] && !/[A-Z]/.test(w[1]))), "三下拼音无字体加密大写残留");
+ok(g3sUnits.every((u) => u.words.every((w) => w[3].includes(w[0]))), "三上组词均含本字");
+ok(g3xUnits.every((u) => u.words.every((w) => w[3].includes(w[0]))), "三下组词均含本字");
+ok(g3sUnits.reduce((n, u) => n + u.lessons.length, 0) === 33 && g3xUnits.reduce((n, u) => n + u.lessons.length, 0) === 34, "三年级课文分组覆盖全部课次与园地");
+ok(g3sUnits.some((u) => u.words.some((w) => w[5].includes("语文园地"))) && g3xUnits.some((u) => u.words.some((w) => w[5].includes("语文园地"))), "三年级语文园地生字已收录");
+
 const swSrc = fs.readFileSync(path.join(root, "sw.js"), "utf8");
-["books-cn.js", "words-tzcn-a.js", "words-tzcn-b.js", "words-cn-g1s.js", "words-cn-g1x.js", "words-cn-g2s.js", "words-cn-g2x.js"].forEach((file) => {
+["books-cn.js", "words-tzcn-a.js", "words-tzcn-b.js", "words-cn-g1s.js", "words-cn-g1x.js", "words-cn-g2s.js", "words-cn-g2x.js", "words-cn-g3s.js", "words-cn-g3x.js"].forEach((file) => {
   ok(html.includes('<script src="' + file + '"></script>'), "index.html 加载 " + file);
   ok(swSrc.includes('"./' + file + '"'), "Service Worker 预缓存 " + file);
 });
@@ -461,6 +483,30 @@ ok($("cnDisclaimer").textContent.includes("识字表"), "二下内容说明标�
 $("gradeSelect").value = "2";
 windowObj.renderChineseCharPage("咏", "2");
 ok($("cnpChar").textContent === "咏", "二年级生字详情页能打开识字表里的字");
+
+// —— 三年级上册渲染 ——
+$("gradeSelect").value = "3";
+localStorage.setItem("wordlearn.chinese.term.v1", "上");
+windowObj.renderChineseZone();
+const g3sGrid = $("cnCharacterGrid").innerHTML;
+ok((g3sGrid.match(/cn-char-card/g) || []).length === 430, "三年级上册渲染全部 430 张生字卡");
+ok($("chineseGradeNote").textContent.includes("人教三上"), "顶部标注三年级上册教材");
+ok($("cnCount").textContent.includes("/430 字"), "三上计数为 430 字");
+ok(g3sGrid.includes("róng") && g3sGrid.includes("部首："), "三上生字卡显示正确拼音与部首");
+ok($("cnUnitBar").innerHTML.includes("大青树下的小学"), "三上单元栏显示真实课文主题");
+
+// —— 三年级下册渲染 ——
+click({ "[data-cn-term]": { dataset: { cnTerm: "下" } } });
+const g3xGrid = $("cnCharacterGrid").innerHTML;
+ok((g3xGrid.match(/cn-char-card/g) || []).length === 405, "三年级下册渲染全部 405 张生字卡");
+ok($("chineseGradeNote").textContent.includes("人教三下"), "顶部标注三年级下册教材");
+ok(g3xGrid.includes("yuān") || g3xGrid.includes("鸳"), "三下生字卡显示课文生字");
+ok($("cnDisclaimer").textContent.includes("识字表"), "三下内容说明标注生字来自识字表");
+
+// 三年级生字详情页
+$("gradeSelect").value = "3";
+windowObj.renderChineseCharPage("鸳", "3");
+ok($("cnpChar").textContent === "鸳", "三年级生字详情页能打开识字表里的字");
 
 ok(errors.length === 0, "教材与册次切换全程无 console.error / 异常");
 

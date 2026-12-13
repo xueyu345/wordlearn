@@ -61,6 +61,34 @@ window.CN_BOOKS = [
     dataVar: "CN_G2X_UNITS"
   },
   {
+    id: "renjiao-g3s",
+    name: "人教版 · 语文三年级上册",
+    short: "人教三上",
+    publisher: "人民教育出版社",
+    note: "《义务教育教科书·语文》三年级上册（2022 年版课标修订），8 个单元、26 课，识字表 250 字（另含 27 个多音字）、写字表 250 字（153 字为写字表独有），逐字录入。",
+    grade: 3,
+    term: "上",
+    color: "#FF9800",
+    units: 8,
+    lessons: 26,
+    chars: 430,
+    dataVar: "CN_G3S_UNITS"
+  },
+  {
+    id: "renjiao-g3x",
+    name: "人教版 · 语文三年级下册",
+    short: "人教三下",
+    publisher: "人民教育出版社",
+    note: "《义务教育教科书·语文》三年级下册（2022 年版课标修订），8 个单元、27 课，识字表 250 字（另含 25 个多音字）、写字表 250 字（130 字为写字表独有），逐字录入。",
+    grade: 3,
+    term: "下",
+    color: "#F57C00",
+    units: 8,
+    lessons: 27,
+    chars: 405,
+    dataVar: "CN_G3X_UNITS"
+  },
+  {
     id: "tuzhongdian",
     name: "涂重点 · 语文五年级上册",
     short: "涂重点",
