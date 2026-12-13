@@ -2376,11 +2376,12 @@
   /* ---------- 生字详情页 ---------- */
   .cn-charpage { max-width: 780px; margin: 0 auto; padding: 22px; border: 1px solid var(--line); border-radius: 24px; background: #FFFDF8; box-shadow: var(--shadow-sm); }
   .cn-modal-grid { display: grid; grid-template-columns: 220px 1fr; gap: 18px; align-items: start; }
-  .cn-tianzige { position: relative; aspect-ratio: 1; border: 2.5px solid #D8CFFA; border-radius: 14px; background: linear-gradient(160deg,#FBFAFF,#F4F0FF); display: grid; place-items: center; }
+  /* 生字单独页：米字格（十字线 + 两条对角虚线），格内用楷体 */
+  .cn-tianzige { position: relative; aspect-ratio: 1; border: 2.5px solid #D8CFFA; border-radius: 14px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cline x1='0' y1='0' x2='100' y2='100' stroke='%237057F5' stroke-opacity='.18' stroke-width='.8' stroke-dasharray='4 3'/%3E%3Cline x1='100' y1='0' x2='0' y2='100' stroke='%237057F5' stroke-opacity='.18' stroke-width='.8' stroke-dasharray='4 3'/%3E%3C/svg%3E") no-repeat 0 0 / 100% 100%, linear-gradient(160deg,#FBFAFF,#F4F0FF); display: grid; place-items: center; }
   .cn-tianzige::before, .cn-tianzige::after { content: ""; position: absolute; background: rgba(112,87,245,.16); }
   .cn-tianzige::before { left: 50%; top: 6%; bottom: 6%; width: 1.5px; transform: translateX(-50%); }
   .cn-tianzige::after { top: 50%; left: 6%; right: 6%; height: 1.5px; transform: translateY(-50%); }
-  .cn-tz-char { font-size: clamp(72px, 20vw, 110px); font-weight: 900; color: #4A3A63; line-height: 1; }
+  .cn-tz-char { font-family: "Kaiti SC", "STKaiti", "KaiTi", "楷体", "楷体_GB2312", serif; font-size: clamp(72px, 20vw, 110px); font-weight: 400; color: #4A3A63; line-height: 1; transform: translateY(12px); }
   .cn-tz-pinyin { margin-top: 8px; color: #D97735; font-size: 20px; font-weight: 800; letter-spacing: .06em; }
   .cn-charpage .cn-tz-char { font-size: clamp(56px, 12vw, 84px); }
   .cn-modal-info p { margin: 8px 0; font-size: 13px; color: #6E617C; line-height: 1.7; }
@@ -3205,6 +3206,12 @@
 <script src="books-cn.js"></script>
 <script src="words-tzcn-a.js"></script>
 <script src="words-tzcn-b.js"></script>
+<script src="words-cn-g1s.js"></script>
+<script src="words-cn-g1x.js"></script>
+<script src="words-cn-g2s.js"></script>
+<script src="words-cn-g2x.js"></script>
+<script src="words-cn-g3s.js"></script>
+<script src="words-cn-g3x.js"></script>
 <script src="chinese-zone.js"></script>
 <script src="daily-workbench.js"></script>
 <script src="daily-fact.js"></script>
@@ -4853,7 +4860,7 @@
   let TOTAL_WORDS = 0;
   let GOAL = 10;
   // 应用版本：显示在设置页「关于」，改动较大时手动加一
-  const APP_VERSION = "1.9.0";
+  const APP_VERSION = "1.12.0";
   let dataReady = false;
   let wordDataFailed = false;
 

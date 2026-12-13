@@ -3,6 +3,7 @@ name: Build macOS App
 # 在 GitHub 的 macOS 机器上出包（Windows / Linux 无法构建 macOS 应用）。
 # 用法一：Actions 页面 → Build macOS App → Run workflow
 # 用法二：推一个 v* 开头的 tag，自动构建并发布 Release
+# 用法三：往 mac-release 推送（本机 git 代理不可用时的发布通道）
 
 on:
   workflow_dispatch:
@@ -12,9 +13,11 @@ on:
         type: boolean
         default: true
       release_tag:
-        description: 'Release 标签名（手动触发时生效）'
+        description: 'Release 标签名'
         default: 'mac-v1.7.0'
   push:
+    branches:
+      - 'mac-release'
     tags:
       - 'v*'
 
@@ -60,11 +63,11 @@ jobs:
           if-no-files-found: error
 
       - name: Publish to GitHub Release
-        if: ${{ inputs.publish == true || startsWith(github.ref, 'refs/tags/') }}
+        if: ${{ inputs.publish == true || github.event_name == 'push' }}
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || inputs.release_tag }}
-          name: 知小兜 macOS ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || inputs.release_tag }}
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || (inputs.release_tag || 'mac-v1.7.0') }}
+          name: 知小兜 macOS ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || (inputs.release_tag || 'mac-v1.7.0') }}
           body: |
             ## 知小兜 · macOS 桌面版
 

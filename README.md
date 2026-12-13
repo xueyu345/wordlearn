@@ -330,6 +330,7 @@ database/migrations/
   20261128_classrooms_homework.workbuddy.sql # WorkBuddy 云适配版（线上已执行）
   20261129_class_papers.sql        # 班级试卷 / 交卷成绩建表 + RPC + RLS
 desktop/                # Electron 桌面版（app/ 内为网页副本，非源码）
+mobile/                 # Capacitor iOS 打包工程（见 mobile/README.md）
 miniprogram/            # 微信小程序（另一套原生页面，非源码）
 tools/
   build-words-json.js   # 词库构建 + 校验

@@ -1,0 +1,21 @@
+<!doctype html><meta charset="utf-8">
+<script>localStorage.setItem("studyHubGrade.v1","3");localStorage.setItem("wordlearn.chinese.term.v1","上");</script>
+<iframe id="f" src="index.html#chinese" style="width:1360px;height:900px;border:0"></iframe>
+<div id="probe">WAITING</div>
+<script>
+var f=document.getElementById("f");
+f.onload=function(){
+  var d=f.contentDocument;
+  setTimeout(function(){
+    var cnt=d.getElementById("cnCount");
+    var note=d.getElementById("chineseGradeNote");
+    var cards=d.querySelectorAll(".cn-char-card").length;
+    var bar=d.getElementById("cnUnitBar");
+    document.getElementById("probe").textContent=
+      "NOTE="+(note?note.textContent.trim():"?")+
+      " || COUNT="+(cnt?cnt.textContent.trim():"?")+
+      " || CARDS="+cards+
+      " || BAR="+(bar?bar.textContent.replace(/\s+/g," ").trim().slice(0,110):"?");
+  },1500);
+};
+</script>
