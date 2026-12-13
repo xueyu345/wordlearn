@@ -9,7 +9,7 @@
 
 // 离线缓存号：每次发版（index.html 的 APP_VERSION）都要手动加一，
 // 新增需要预缓存的静态资源时同样要加一，否则老缓存不会失效，用户拿不到新页面。
-const VERSION = "v18";
+const VERSION = "v20";
 const SHELL_CACHE = "wordhero-shell-" + VERSION;
 const WORD_CACHE = "wordhero-words-" + VERSION;
 
@@ -22,6 +22,10 @@ const SHELL_ASSETS = [
   "./books-cn.js",
   "./words-tzcn-a.js",
   "./words-tzcn-b.js",
+  "./words-cn-g1s.js",
+  "./words-cn-g1x.js",
+  "./words-cn-g2s.js",
+  "./words-cn-g2x.js",
   "./chinese-zone.js",
   "./daily-workbench.js",
   "./daily-fact.js",

@@ -1,8 +1,65 @@
 /* 知小兜 · 语文教材版本元数据
  * 与 books-en.js 对应：只说明「哪个年级、哪一册、有哪些单元和课文」，
- * 真正的生字在 words-tzcn-a.js / words-tzcn-b.js（window.TZCN_UNITS_A / _B）。
+ * 真正的生字在 words-*.js 里（按书注册，见下方 dataKey / dataVar）。
+ * 语文专区按「当前年级 + 上下册」自动选择对应教材；没有收录的年级/册次走通用示例。
  */
 window.CN_BOOKS = [
+  {
+    id: "renjiao-g1s",
+    name: "人教版 · 语文一年级上册",
+    short: "人教一上",
+    publisher: "人民教育出版社",
+    note: "《义务教育教科书·语文》一年级上册（2022 年版课标修订），8 个单元、28 课，识字表 280 字（另含 4 个多音字）、写字表 100 字，逐字录入。",
+    grade: 1,
+    term: "上",
+    color: "#7BAE5B",
+    units: 8,
+    lessons: 28,
+    chars: 284,
+    dataVar: "CN_G1S_UNITS"
+  },
+  {
+    id: "renjiao-g1x",
+    name: "人教版 · 语文一年级下册",
+    short: "人教一下",
+    publisher: "人民教育出版社",
+    note: "《义务教育教科书·语文》一年级下册（2022 年版课标修订），8 个单元、28 课，识字表 413 字、写字表 200 字（82 字为写字表独有），逐字录入。",
+    grade: 1,
+    term: "下",
+    color: "#5B9BD5",
+    units: 8,
+    lessons: 28,
+    chars: 501,
+    dataVar: "CN_G1X_UNITS"
+  },
+  {
+    id: "renjiao-g2s",
+    name: "人教版 · 语文二年级上册",
+    short: "人教二上",
+    publisher: "人民教育出版社",
+    note: "《义务教育教科书·语文》二年级上册（2022 年版课标修订），8 个单元、23 课，识字表 460 字（另含 22 个多音字）、写字表 250 字，逐字录入。",
+    grade: 2,
+    term: "上",
+    color: "#8BC34A",
+    units: 8,
+    lessons: 23,
+    chars: 617,
+    dataVar: "CN_G2S_UNITS"
+  },
+  {
+    id: "renjiao-g2x",
+    name: "人教版 · 语文二年级下册",
+    short: "人教二下",
+    publisher: "人民教育出版社",
+    note: "《义务教育教科书·语文》二年级下册（2022 年版课标修订），8 个单元、24 课，识字表 449 字（另含 15 个多音字）、写字表 250 字，逐字录入。",
+    grade: 2,
+    term: "下",
+    color: "#4CAF50",
+    units: 8,
+    lessons: 24,
+    chars: 595,
+    dataVar: "CN_G2X_UNITS"
+  },
   {
     id: "tuzhongdian",
     name: "涂重点 · 语文五年级上册",
@@ -15,6 +72,7 @@ window.CN_BOOKS = [
     units: 8,
     lessons: 25,
     chars: 218,
+    dataVar: "TZCN_UNITS",
     outline: [
     {
       unit: 1,

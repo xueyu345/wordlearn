@@ -29,12 +29,14 @@
   const prompts = ["认真","发现","勇敢","整齐","突然","因为……所以……","虽然……但是……","一边……一边……","不仅……还……"];
   const keyFor = (grade) => "wordlearn.chinese.v1.g" + grade;
   /* ---------- 语文教材与上下册 ----------
-   * 教材数据来自 books-cn.js / words-tzcn-a.js / words-tzcn-b.js：
-   * 《涂重点》语文五年级上册，8 个单元、25 篇课文、写字表一类生字。
+   * 教材元数据在 books-cn.js（window.CN_BOOKS），每本用 dataVar 指定生字数据变量：
+   *   人教一上 → CN_G1S_UNITS，人教一下 → CN_G1X_UNITS，
+   *   人教二上 → CN_G2S_UNITS，人教二下 → CN_G2X_UNITS，
+   *   涂重点五上 → TZCN_UNITS（由 words-tzcn-a/b.js 的 _A / _B 拼成）。
+   * 语文专区按「当前年级 + 上下册」自动匹配教材；未收录的年级/册次走通用示例。
    * 册次只切换语文专区的展示内容，进度仍按年级保存（键不变，旧数据零迁移）。
    */
-  const CN_BOOK = (window.CN_BOOKS || [])[0] || null;
-  const TZ_UNITS = [].concat(window.TZCN_UNITS_A || [], window.TZCN_UNITS_B || []);
+  const CN_BOOKS = window.CN_BOOKS || [];
   const TERM_KEY = "wordlearn.chinese.term.v1";
   const TERM_UP = "上";
   const TERM_DOWN = "下";
@@ -46,13 +48,28 @@
     const sel = $("#gradeSelect");
     return Math.max(1, Math.min(6, Number(sel ? sel.value : 1) || 1));
   }
+  function unitsForBook(bk) {
+    if (!bk) return [];
+    if (bk.dataVar === "TZCN_UNITS") {
+      return [].concat(window.TZCN_UNITS_A || [], window.TZCN_UNITS_B || []);
+    }
+    return (window[bk.dataVar] || []).slice();
+  }
+  function activeBook() {
+    return CN_BOOKS.find((bk) => bk.grade === currentGrade && bk.term === currentTerm) || null;
+  }
+  function activeUnits() {
+    return unitsForBook(activeBook());
+  }
   function isTextbookMode() {
-    return Boolean(CN_BOOK && CN_BOOK.term === TERM_UP && currentTerm === TERM_UP
-      && currentGrade === CN_BOOK.grade && TZ_UNITS.length === CN_BOOK.units);
+    const bk = activeBook();
+    if (!bk) return false;
+    const units = activeUnits();
+    return units.length > 0 && units.length === bk.units;
   }
   function currentMode() { return isTextbookMode() ? "book" : "sample"; }
   function textbookWords() {
-    return TZ_UNITS.reduce((all, unit) => all.concat(unit.words || []), []);
+    return activeUnits().reduce((all, unit) => all.concat(unit.words || []), []);
   }
   function syncTermUI() {
     document.querySelectorAll("[data-cn-term]").forEach((btn) => {
@@ -62,8 +79,9 @@
     });
     const note = $("#sideTermNote");
     if (note) {
-      note.textContent = isTextbookMode()
-        ? gradeName(currentGrade) + "上册 · " + CN_BOOK.short + "教材"
+      const bk = activeBook();
+      note.textContent = (isTextbookMode() && bk)
+        ? gradeName(currentGrade) + currentTerm + "册 · " + bk.short + "教材"
         : gradeName(currentGrade) + currentTerm + "册 · 通用同步示例";
     }
   }
@@ -71,12 +89,14 @@
     if (!isTextbookMode()) {
       return "点汉字卡片进入生字详情页，查看拼音、部首、组词和笔顺动画；卡片上的按钮仍可直接听读、标记或收词。";
     }
-    const unit = index >= 0 ? TZ_UNITS[index] : null;
+    const bk = activeBook();
+    const units = activeUnits();
+    const unit = index >= 0 ? units[index] : null;
     if (!unit) {
-      return "《" + CN_BOOK.name + "》共 " + CN_BOOK.units + " 个单元、" + CN_BOOK.lessons
-        + " 篇课文、" + CN_BOOK.chars + " 个一类生字。点下方单元切换，或点汉字卡片看笔顺动画。";
+      return "《" + bk.name + "》共 " + bk.units + " 个单元、" + bk.lessons
+        + " 篇课文、" + bk.chars + " 个生字。点下方单元切换，或点汉字卡片看笔顺动画。";
     }
-    const lessons = (unit.lessons || []).map((l) => "第" + l.no + "课《" + l.title + "》" + (l.star ? "（略读）" : "")).join("、");
+    const lessons = (unit.lessons || []).map((l) => (l.no ? "第" + l.no + "课《" + l.title + "》" : "《" + l.title + "》") + (l.star ? "（略读）" : "")).join("、");
     return "第" + unit.unit + "单元 · " + unit.theme + "：" + lessons + "。学习要点：" + unit.focus;
   }
   // 生字单元：教材模式按真实单元切分；其余情况每 8 个字算一单元
@@ -140,7 +160,7 @@
     return isTextbookMode() ? textbookWords() : (gradeData[currentGrade] || gradeData[1]);
   }
   function unitChunks() {
-    if (isTextbookMode()) return TZ_UNITS.map((unit) => unit.words || []);
+    if (isTextbookMode()) return activeUnits().map((unit) => unit.words || []);
     const cacheKey = "g" + currentGrade;
     if (!unitChunkCache[cacheKey]) {
       const words = currentWords();
@@ -161,10 +181,11 @@
     const bar = $("#cnUnitBar");
     if (!bar) return;
     const chunks = unitChunks();
+    const units = isTextbookMode() ? activeUnits() : [];
     const chips = ['<button class="cn-unit-chip' + (unitIndex === -1 ? ' on' : '') + '" type="button" data-cn-unit="-1">全部生字 · ' + currentWords().length + '</button>'];
     chunks.forEach((chunk, i) => {
-      const label = isTextbookMode() && TZ_UNITS[i]
-        ? unitName(i) + " · " + esc(TZ_UNITS[i].theme) : unitName(i);
+      const label = units[i]
+        ? unitName(i) + " · " + esc(units[i].theme) : unitName(i);
       chips.push('<button class="cn-unit-chip' + (unitIndex === i ? ' on' : '') + '" type="button" data-cn-unit="' + i + '">' + label + ' · ' + chunk.length + ' 字</button>');
     });
     bar.innerHTML = chips.join("");
@@ -309,7 +330,8 @@
     // 教材生字（写字表）也要能从详情页打开
     const bookHit = textbookWords().find((w) => w[0] === char);
     if (bookHit) {
-      return { word: bookHit, grade: Number.isInteger(g) && g >= 1 && g <= 6 ? g : (CN_BOOK ? CN_BOOK.grade : 5) };
+      const bk = activeBook();
+      return { word: bookHit, grade: Number.isInteger(g) && g >= 1 && g <= 6 ? g : (bk ? bk.grade : 5) };
     }
     for (let i = 1; i <= 6; i += 1) {
       const hit = (gradeData[i] || []).find((w) => w[0] === char);
@@ -698,24 +720,30 @@
     if (unitIndex >= unitChunks().length) unitIndex = -1;
     syncTermUI();
     const bookMode = isTextbookMode();
+    const bk = activeBook();
     const gradeNote = $("#chineseGradeNote");
     if (gradeNote) {
-      gradeNote.textContent = bookMode
-        ? CN_BOOK.short + " · " + gradeName(currentGrade) + "上册 · " + CN_BOOK.units + " 单元 / " + CN_BOOK.lessons + " 课"
+      gradeNote.textContent = (bookMode && bk)
+        ? bk.short + " · " + gradeName(currentGrade) + bk.term + "册 · " + bk.units + " 单元 / " + bk.lessons + " 课"
         : "人教版学习方向 · " + gradeName(currentGrade) + currentTerm + "册 · 基础练习";
     }
     const intro = $("#cnIntroText");
     if (intro) {
-      intro.textContent = bookMode
-        ? "跟随《" + CN_BOOK.name + "》按单元学习，左下角可切换上册 / 下册；进度保存在当前设备。"
+      intro.textContent = (bookMode && bk)
+        ? "跟随《" + bk.name + "》按单元学习，左下角可切换上册 / 下册；进度保存在当前设备。"
         : "跟随左下角年级与册次切换内容，练习进度保存在当前设备。";
     }
     const disclaimer = $("#cnDisclaimer");
     if (disclaimer) {
-      disclaimer.textContent = bookMode
-        ? "内容说明：生字取自《涂重点》语文五年级上册书末写字表（一类生字 " + CN_BOOK.chars
-          + " 个），组词优先采用书末词语表原词；部首、补充组词与课文出处为配合认读整理，未编造课文原句。本专区不是教材电子版。"
-        : "内容说明：本册暂无配套教材，展示通用同步练习示例，并非人民教育出版社完整官方生字表或课文汇编。例句为原创练习内容；导入下册教材后会优先按教材单元展示。";
+      if (bookMode && bk && bk.id === "tuzhongdian") {
+        disclaimer.textContent = "内容说明：生字取自《涂重点》语文五年级上册书末写字表（一类生字 " + bk.chars
+          + " 个），组词优先采用书末词语表原词；部首、补充组词与课文出处为配合认读整理，未编造课文原句。本专区不是教材电子版。";
+      } else if (bookMode && bk) {
+        disclaimer.textContent = "内容说明：生字逐字取自" + bk.name + "书末识字表与写字表（共 " + bk.chars
+          + " 张生字卡，含书中多音字）；拼音以教材原文为主、无注音处随文补全，组词优先取教材词语表原词，部首为配合认读整理，未编造课文原句。本专区不是教材电子版。";
+      } else {
+        disclaimer.textContent = "内容说明：本册暂无配套教材，展示通用同步练习示例，并非人民教育出版社完整官方生字表或课文汇编。例句为原创练习内容；导入教材后会优先按教材单元展示。";
+      }
     }
     showTab(activeTab);
   }
