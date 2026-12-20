@@ -31,7 +31,7 @@ jobs:
       - name: Build for simulator
         working-directory: mobile/ios/App
         run: >
-          xcodebuild -workspace App.xcworkspace -scheme App
+          xcodebuild -project App.xcodeproj -scheme App
           -configuration Debug -sdk iphonesimulator
           -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
 
@@ -61,19 +61,33 @@ jobs:
         id: ver
         run: echo "version=$(node -p "require('./mobile/package.json').version")" >> "$GITHUB_OUTPUT"
 
-      - name: Decode distribution certificate
+      - name: Decode and import distribution certificate
         env:
           P12_BASE64: ${{ secrets.IOS_DIST_CERT_P12_BASE64 }}
           P12_PASSWORD: ${{ secrets.IOS_DIST_CERT_PASSWORD }}
         run: |
-          KEYCHAIN=build.keychain-db
-          security create-keychain -p "" $KEYCHAIN
-          security set-keychain-settings -lut 21600 $KEYCHAIN
-          security unlock-keychain -p "" $KEYCHAIN
-          echo "$P12_BASE64" | base64 --decode > cert.p12
-          security import cert.p12 -k $KEYCHAIN -P "$P12_PASSWORD" -T /usr/bin/codesign
-          security set-key-partition-list -S apple-tool:,apple: -s -k "" $KEYCHAIN
-          security list-keychain -d user -s $KEYCHAIN login.keychain-db
+          set -euo pipefail
+          if [ -z "$P12_BASE64" ]; then
+            echo "::error::IOS_DIST_CERT_P12_BASE64 is empty. Add the base64-encoded .p12 file to GitHub Actions secrets."
+            exit 1
+          fi
+          KEYCHAIN="$RUNNER_TEMP/build.keychain-db"
+          printf '%s\n' "$P12_BASE64" | base64 --decode > cert.p12
+          if [ ! -s cert.p12 ]; then
+            echo "::error::The decoded .p12 file is empty. Check IOS_DIST_CERT_P12_BASE64."
+            exit 1
+          fi
+          if ! openssl pkcs12 -in cert.p12 -nokeys -passin env:P12_PASSWORD > /dev/null 2>&1; then
+            echo "::error::Cannot open the .p12 with IOS_DIST_CERT_PASSWORD. Verify that the P12 export and password are correct."
+            exit 1
+          fi
+          security create-keychain -p "" "$KEYCHAIN"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN"
+          security unlock-keychain -p "" "$KEYCHAIN"
+          security import cert.p12 -f pkcs12 -k "$KEYCHAIN" -P "$P12_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple: -s -k "" "$KEYCHAIN"
+          security list-keychain -d user -s "$KEYCHAIN" login.keychain-db
+          rm -f cert.p12
 
       - name: Install App Store Connect API key
         env:
@@ -87,7 +101,7 @@ jobs:
         env:
           APP_VERSION: ${{ steps.ver.outputs.version }}
         run: |
-          xcodebuild -workspace App.xcworkspace -scheme App \
+          xcodebuild -project App.xcodeproj -scheme App \
             -configuration Release -archivePath "$RUNNER_TEMP/App.xcarchive" \
             -allowProvisioningUpdates \
             -authenticationKeyPath ~/private_keys/AuthKey_${KEY_ID}.p8 \
